@@ -1,5 +1,19 @@
 import { useMemo, useRef, useState } from 'react';
 import { copyToClipboard } from '../utils/clipboard';
+import MemorizeSection, { type MemorizeCard } from '../components/MemorizeSection';
+
+const WOOD_MEMORIZE_CARDS: MemorizeCard[] = [
+  { id: 'w1', prompt: 'သစ် ၁ တန်တွင် ကုဗပေ (Cubic Feet) ဘယ်နှစ်ပေရှိသနည်း?', answer: '50 ft³ (၅၀ ကုဗပေ)', hint: 'မြန်မာ့သစ်တန် စံသတ်မှတ်ချက်' },
+  { id: 'w2', prompt: '၁ လက်မပတ်လည် (1″ × 1″) သစ် ၁ တန်တွင် ပေရှည် ဘယ်နှစ်ပေရှိသနည်း?', answer: '7,200 ပေ', hint: '50 × 144 = 7,200' },
+  { id: 'w3', prompt: 'သစ်တန်တွက်နည်း အတိုကောက်ပုံသေနည်းမှာ အဘယ်နည်း?', answer: '(ပေ × လက်မ × လက်မ) ÷ 7200', hint: '÷ 50 ပြီး ÷ 144 လုပ်ခြင်းနှင့် အတူတူဖြစ်သည်' },
+  { id: 'w4', prompt: '3″ × 2″ သစ် ၁ တန်ပြည့်ရန် ပေရှည် ဘယ်နှစ်ပေလိုသနည်း?', answer: '1,200 ပေ', hint: '7200 ÷ (3 × 2) = 7200 ÷ 6 = 1200' },
+  { id: 'w5', prompt: '4″ × 2″ သစ် ၁ တန်ပြည့်ရန် ပေရှည် ဘယ်နှစ်ပေလိုသနည်း?', answer: '900 ပေ', hint: '7200 ÷ (4 × 2) = 7200 ÷ 8 = 900' },
+  { id: 'w6', prompt: '6″ × 1″ ပျဉ်ချပ် ၁ တန်ပြည့်ရန် ပေရှည် ဘယ်နှစ်ပေလိုသနည်း?', answer: '1,200 ပေ', hint: '7200 ÷ (6 × 1) = 1200' },
+  { id: 'w7', prompt: '12″ × 1″ ပျဉ်ချပ် ၁ တန်ပြည့်ရန် ပေရှည် ဘယ်နှစ်ပေလိုသနည်း?', answer: '600 ပေ', hint: '7200 ÷ (12 × 1) = 600' },
+  { id: 'w8', prompt: '3″ × 1-1/2″ သစ် ၁ တန်ပြည့်ရန် ပေရှည် ဘယ်နှစ်ပေလိုသနည်း?', answer: '1,600 ပေ', hint: '7200 ÷ (3 × 1.5) = 7200 ÷ 4.5 = 1600' },
+  { id: 'w9', prompt: '4″ × 4″ လေးထောင့်တိုင် ၁ တန်ပြည့်ရန် ပေရှည် ဘယ်နှစ်ပေလိုသနည်း?', answer: '450 ပေ', hint: '7200 ÷ (4 × 4) = 7200 ÷ 16 = 450' },
+  { id: 'w10', prompt: '6″ × 6″ လေးထောင့်တိုင် ၁ တန်ပြည့်ရန် ပေရှည် ဘယ်နှစ်ပေလိုသနည်း?', answer: '200 ပေ', hint: '7200 ÷ (6 × 6) = 7200 ÷ 36 = 200' },
+];
 
 interface StandardSize {
   label: string;
@@ -715,6 +729,13 @@ export default function WoodTonnageCalculator() {
             <p className="text-xs text-muted tabular">9,000 ÷ 7200 = 1.25 တန်</p>
           </div>
         </section>
+
+        {/* Interactive Memorize */}
+        <MemorizeSection
+          storageKey="wood-tonnage"
+          title="သစ်တန် ၁ တန် စံအတိုင်းအတာများ လေ့ကျင့်ကျက်မှတ်ရန်"
+          cards={WOOD_MEMORIZE_CARDS}
+        />
 
         <footer className="pt-6 border-t border-line text-xs text-muted flex flex-col sm:flex-row sm:justify-between gap-2">
           <span>Credit to Myittar Yeik - မေတ္တာရိပ် Design &amp; Construction</span>

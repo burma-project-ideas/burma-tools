@@ -1,5 +1,19 @@
 import { useMemo, useRef, useState } from 'react';
 import { copyToClipboard } from '../utils/clipboard';
+import MemorizeSection, { type MemorizeCard } from '../components/MemorizeSection';
+
+const CHART_MEMORIZE_CARDS: MemorizeCard[] = [
+  { id: 'c1', prompt: '၁ ကျပ်သား (1 Kyat-Thar) သည် ဂရမ်နှင့် အောင်စ ဘယ်လောက်နည်း?', answer: '16.3 g (0.576 oz)', hint: '1 g ≈ 0.061 ကျပ်သား' },
+  { id: 'c2', prompt: '၁ ပိဿာ (1 Peik-Thar) သည် kg, lb နှင့် oz ဘယ်လောက်နည်း?', answer: '1.63 kg · 3.6 lb · 57.6 oz', hint: '၁ ပိဿာ = ၁၀၀ ကျပ်သား' },
+  { id: 'c3', prompt: '1 kg (၁ ကီလိုဂရမ်) သည် ကျပ်သား ဘယ်လောက်နည်း?', answer: '61.2 ကျပ်သား (2.2 lb)', hint: '1000 ÷ 16.3 ≈ 61.2' },
+  { id: 'c4', prompt: '1 lb (၁ ပေါင်) သည် ဂရမ် ဘယ်လောက်နည်း?', answer: '454 g', hint: 'အတိအကျ 453.59 g' },
+  { id: 'c5', prompt: '1 oz (၁ အောင်စ) သည် ကျပ်သား ဘယ်လောက်နည်း?', answer: '1.74 ကျပ်သား', hint: '28.3 g ÷ 16.3 g ≈ 1.74' },
+  { id: 'c6', prompt: '၁ တင်း (1 Tin) သည် ဘယ်နှစ်ဂါလန်နည်း?', answer: '9 ဂါလန် (9 Gallons)', hint: 'အရည်နှင့် ပမာဏ ဇယား' },
+  { id: 'c7', prompt: '၁ ကရေပ (1 Kappe) သည် ဘယ်နှစ်ဂါလန်နည်း?', answer: '6 ဂါလန် (6 Gallons)', hint: '၁ တင်း (၉ ဂါလန်) ၏ ၃ ပုံ ၂ ပုံ' },
+  { id: 'c8', prompt: 'လက်ဖက်ရည်ဇွန်း (1 tsp) သည် ဘယ်နှစ် cc / oz နည်း?', answer: '5 cc / 0.17 oz', hint: '3 tsp = 1 tbsp' },
+  { id: 'c9', prompt: 'ထမင်းစားဇွန်း (1 tbsp) သည် ဘယ်နှစ် cc / oz နည်း?', answer: '15 cc / 0.5 oz', hint: 'လက်ဖက်ရည်ဇွန်း ၃ ဇွန်းနှင့် ညီမျှသည်' },
+  { id: 'c10', prompt: 'ထမင်းစားဇွန်း ၁၆ ဇွန်း (16 tbsp) သည် ဘယ်လောက်နည်း?', answer: '1 ခွက် / 240 cc / 8 oz', hint: '16 × 15 cc = 240 cc' },
+];
 
 type CategoryKey = 'weights' | 'liquids' | 'kitchen';
 
@@ -569,6 +583,13 @@ export default function WeightsMeasuresChart() {
             </section>
           )}
         </div>
+
+        {/* Interactive Memorize */}
+        <MemorizeSection
+          storageKey="weights-chart"
+          title="ယူနစ်ပြောင်းဇယား လေ့ကျင့်ကျက်မှတ်ရန် (Memorize Chart)"
+          cards={CHART_MEMORIZE_CARDS}
+        />
 
         {/* Toast */}
         <div

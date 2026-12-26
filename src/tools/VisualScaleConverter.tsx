@@ -1,5 +1,18 @@
 import { useRef, useState } from 'react';
 import { copyToClipboard } from '../utils/clipboard';
+import MemorizeSection, { type MemorizeCard } from '../components/MemorizeSection';
+
+const VISUAL_MEMORIZE_CARDS: MemorizeCard[] = [
+  { id: 'v1', prompt: '၁ ပိဿာ (1 Viss) သည် ကီလိုဂရမ် ဘယ်လောက်ရှိသနည်း?', answer: '1.6 kg (ဈေးသုံး) / 1.6329 kg (အတိအကျ)', hint: 'ဈေးသုံးတွင် 1,600 g ဖြင့် တွက်လေ့ရှိသည်' },
+  { id: 'v2', prompt: '၁ ပိဿာတွင် ကျပ်သား ဘယ်နှစ်ကျပ်သား ရှိသနည်း?', answer: '၁၀၀ ကျပ်သား', hint: '၅၀ ကျပ်သား = ပိဿာဝက် (0.5 Viss)' },
+  { id: 'v3', prompt: '၁ ကျပ်သားတွင် ပဲ ဘယ်နှစ်ပဲ ရှိသနည်း?', answer: '၁၆ ပဲ', hint: '၁ ပိဿာ = ၁၀၀ ကျပ်သား = ၁၆၀၀ ပဲ' },
+  { id: 'v4', prompt: 'ရေ ၁ Imperial ဂါလန်၏ ခန့်မှန်းအလေးချိန်မှာ?', answer: '≈ 10 lb (4.55 kg)', hint: 'ရေ 1 L = 1 kg ဖြစ်သည်' },
+  { id: 'v5', prompt: 'ဂျုံမှုန့် ၁ ခွက် (250 ml) ၏ ခန့်မှန်းအလေးချိန်မှာ?', answer: '≈ 150 g', hint: '၂ ခွက် = 300 g' },
+  { id: 'v6', prompt: '၁ ဆွမ်း (1 Handful) သည် ဘယ်နှစ် ml ရှိသနည်း?', answer: '50 ml (၃ ဆွမ်း = 150 ml)', hint: 'လက်တစ်ဆုပ်စာ ပမာဏ' },
+  { id: 'v7', prompt: 'ဆန် ၁ တင်းတွင် ပြည်နှင့် နို့ဆီဗူး ဘယ်လောက်ရှိသနည်း?', answer: '၁၆ ပြည် = ၁၂၈ နို့ဆီဗူး', hint: '၁ ပြည် = ၈ နို့ဆီဗူး (16 × 8 = 128)' },
+  { id: 'v8', prompt: 'ဆန် ၁ ပြည်တွင် နို့ဆီဗူး ဘယ်နှစ်ဗူး ရှိသနည်း?', answer: '၈ နို့ဆီဗူး', hint: 'နို့ဆီဗူး ၁ ဗူး ≈ 320 ml' },
+  { id: 'v9', prompt: 'ဆန်အတိုင်းအတာ ၁ ခွဲ နှင့် ၁ စိတ်သည် ဘယ်နှစ်ပြည်စီနည်း?', answer: '၁ ခွဲ = ၈ ပြည် · ၁ စိတ် = ၄ ပြည်', hint: '၁ တင်း (၁၆ ပြည်) ၏ တစ်ဝက် = ၁ ခွဲ၊ လေးပုံတစ်ပုံ = ၁ စိတ်' },
+];
 
 type TabKey = 'weight' | 'volume' | 'kitchen' | 'market' | 'reference';
 type WeightUnit = 'viss' | 'kyattha' | 'kg' | 'g' | 'lb' | 'oz';
@@ -963,6 +976,12 @@ export default function VisualScaleConverter() {
             </div>
           </section>
         )}
+        {/* Interactive Memorize */}
+        <MemorizeSection
+          storageKey="visual-scale"
+          title="အလေးချိန်၊ မီးဖိုချောင်နှင့် ဆန်တင်းပြည် လေ့ကျင့်ကျက်မှတ်ရန်"
+          cards={VISUAL_MEMORIZE_CARDS}
+        />
       </div>
 
       {/* Toast */}

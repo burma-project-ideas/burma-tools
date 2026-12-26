@@ -1,4 +1,16 @@
 import { useState } from 'react';
+import MemorizeSection, { type MemorizeCard } from '../components/MemorizeSection';
+
+const GOLD_MEMORIZE_CARDS: MemorizeCard[] = [
+  { id: 'g1', prompt: '၁ ကျပ်သားတွင် ပဲနှင့် ရွေး ဘယ်နှစ်ခုရှိသနည်း?', answer: '၁၆ ပဲ = ၁၂၈ ရွေး (၁၆.၆၀၆ ဂရမ်)', hint: '၁ ပဲ = ၈ ရွေး ဖြစ်၍ ၁၆ × ၈ = ၁၂၈ ရွေး' },
+  { id: 'g2', prompt: '၁ ပဲတွင် ရွေး ဘယ်နှစ်ရွေးရှိသနည်း?', answer: '၈ ရွေး (၁ ကျပ်သားစျေး ÷ ၁၆)', hint: '၁ ကျပ်သား၏ ၁၆ ပုံ ၁ ပုံ' },
+  { id: 'g3', prompt: '၁ မူးသည် ဘယ်နှစ်ပဲနှင့် ညီမျှသနည်း?', answer: '၂ ပဲ (၁၆ ရွေး)', hint: '၂ ပဲ = ၁ မူး' },
+  { id: 'g4', prompt: '၁ မတ်သည် ဘယ်နှစ်ပဲနှင့် ညီမျှသနည်း?', answer: '၄ ပဲ (၃၂ ရွေး)', hint: '၄ ပဲ = ၁ မတ် (ကျပ်သား၏ ၄ ပုံ ၁ ပုံ)' },
+  { id: 'g5', prompt: '၈ ပဲ (ကျပ်ဝက်) ကို မြန်မာရွှေအခေါ်အဝေါ်အရ ဘယ်လိုခေါ်သနည်း?', answer: '၅ မူး ဟု ခေါ်ဆိုသည်', hint: 'အခေါ်အဝေါ် ချွင်းချက်: ၈ ပဲ = ၅ မူး' },
+  { id: 'g6', prompt: 'ကမ္ဘာ့ရွှေ 1 Troy Oz (၁ အောင်စ) သည် မြန်မာ့ရွှေ ဘယ်နှစ်ကျပ်သားနည်း?', answer: '1.875 ကျပ်သား', hint: 'ကမ္ဘာ့ရွှေ 1 Oz စျေးကို 1.875 ဖြင့်စားလျှင် ၁ ကျပ်သားစျေးရသည်' },
+  { id: 'g7', prompt: 'ကမ္ဘာ့ရွှေ 1 Gram (၁ ဂရမ်) သည် ဘယ်နှစ်ကျပ်သားနည်း?', answer: '0.06022 ကျပ်သား', hint: '1 ÷ 16.606 ≈ 0.06022' },
+  { id: 'g8', prompt: 'ကမ္ဘာ့ရွှေ ၁ ကျပ်သားစျေး (MMK) တွက်ချက်ပုံ ပုံသေနည်းမှာ?', answer: '(1 Oz USD ÷ 1.875) × USD Rate', hint: 'အောင်စစျေးကို 1.875 ဖြင့်စားပြီး ဒေါ်လာစျေးနှင့်မြှောက်ပါ' },
+];
 
 function formatNumber(num: number, decimals = 0): string {
   if (isNaN(num) || num === null || !isFinite(num)) return '0';
@@ -363,6 +375,13 @@ export default function GoldCalculator() {
             </div>
           </div>
         </section>
+
+        {/* Interactive Memorize */}
+        <MemorizeSection
+          storageKey="gold"
+          title="ရွှေအလေးချိန် လေ့ကျင့်ကျက်မှတ်ရန် (Memorize Gold Units)"
+          cards={GOLD_MEMORIZE_CARDS}
+        />
 
         <footer className="pt-6 border-t border-line text-xs text-muted text-center mm">
           မူရင်းအကြောင်းအရာ ရေးသားသူ (Post တင်သူ) <span className="font-medium text-ink">Jame Smith</span> အား Credit ပေးပါသည်။

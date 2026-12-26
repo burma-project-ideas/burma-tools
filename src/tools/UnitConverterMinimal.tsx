@@ -1,5 +1,17 @@
 import { useMemo, useState } from 'react';
 import { copyToClipboard } from '../utils/clipboard';
+import MemorizeSection, { type MemorizeCard } from '../components/MemorizeSection';
+
+const CONVERTER_MEMORIZE_CARDS: MemorizeCard[] = [
+  { id: 'u1', prompt: '1 kg (၁ ကီလိုဂရမ်) သည် ဂရမ်နှင့် ပေါင် ဘယ်လောက်နည်း?', answer: '1000 g · 2.2 lb (exact 2.205)', hint: 'Part 1: Basic Weights' },
+  { id: 'u2', prompt: '1 lb (၁ ပေါင်) သည် ဂရမ် ဘယ်လောက်နည်း?', answer: '450 g (ဈေးသုံး) / 453.6 g (အတိအကျ)', hint: 'မုန့်ဖုတ်ရာတွင် 450 g ဟု အလွယ်မှတ်ကြသည်' },
+  { id: 'u3', prompt: '1 viss (၁ ပိသာ) သည် ဘယ်လောက်နည်း?', answer: '1.6 kg / 1600 g (57.6 oz · 3.5 lb)', hint: 'Market standard = 1600 g' },
+  { id: 'u4', prompt: '1 L (၁ လီတာ) သည် ဘယ်နှစ် ml (cc) နည်း?', answer: '1000 ml (cc)', hint: '1 ml = 1 cc' },
+  { id: 'u5', prompt: '1 cup (၁ ခွက်) သည် ဘယ်နှစ် ml / oz / tbsp နည်း?', answer: '250 ml (8 oz · 16 tbsp)', hint: 'Part 3: Volume & Cup/Spoon' },
+  { id: 'u6', prompt: '3 tsp (လက်ဖက်ရည်ဇွန်း ၃ ဇွန်း) သည် ဘယ်လောက်နည်း?', answer: '1 tbsp (15 ml)', hint: '1 tsp = 5 ml' },
+  { id: 'u7', prompt: '1 ကပမေ သည် ဘယ်နှစ်ဂါလန်နည်း?', answer: '6 ဂါလန် (6.25 ဂါလန်)', hint: '၁ တင်း = ၉ ဂါလန်' },
+  { id: 'u8', prompt: '3 handfuls (လက်သုံးဆုပ်) သည် ဘယ်နှစ် ml နည်း?', answer: '150 ml (1 ဆုပ် = 50 ml)', hint: 'Part 4: Special Measurements' },
+];
 
 type CategoryKey = 'weight' | 'volume' | 'traditional' | 'special';
 type WeightStandard = 'market' | 'exact';
@@ -575,6 +587,13 @@ export default function UnitConverterMinimal() {
             )}
           </div>
         </section>
+
+        {/* Interactive Memorize */}
+        <MemorizeSection
+          storageKey="unit-converter"
+          title="အတိုင်းအတာများ လေ့ကျင့်ကျက်မှတ်ရန် (Memorize Units)"
+          cards={CONVERTER_MEMORIZE_CARDS}
+        />
 
         {/* Minimal Footer */}
         <footer className="mt-14 pt-6 border-t border-line text-xs text-muted flex flex-col sm:flex-row sm:justify-between gap-2">
