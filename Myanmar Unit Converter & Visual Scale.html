@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="my" class="overflow-x-hidden">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>မြန်မာ ယူနစ်ပြောင်းလဲစက် • Myanmar Unit Converter</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Padauk for crisp Burmese typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Padauk"', 'sans-serif'],
+            my: ['"Padauk"', '"Plus Jakarta Sans"', 'sans-serif']
+          },
+          colors: {
+            tealbrand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- jQuery 3.7 CDN -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+  <style>
+    /* Ensure Burmese ascenders/descenders and subscript consonants are never clipped */
+    html, body {
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .my-text {
+      font-family: "Padauk", "Plus Jakarta Sans", sans-serif;
+      line-height: 1.7;
+    }
+
+    /* Hide scrollbar cleanly on horizontal swipe strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth animated SVG balance beam */
+    #scale-beam-group {
+      transform-origin: 140px 58px;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smooth liquid rise in measuring jug */
+    #jug-liquid-rect {
+      transition: y 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom range slider styling */
+    input[type="range"].portion-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"].portion-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0f766e;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.4);
+      cursor: pointer;
+    }
+    input[type="range"].portion-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #0f766e;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.4);
+      cursor: pointer;
+    }
+
+    /* Safe bottom padding helper for iOS home indicator */
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-[#FAF8F5] text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- Sticky Compact Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <!-- Brand / Title with Inline SVG Scale Icon -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-700 text-amber-300 flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v18"></path>
+            <path d="M5 7h14"></path>
+            <path d="M5 7l-2.5 6a3 3 0 0 0 5 0L5 7z"></path>
+            <path d="M19 7l-2.5 6a3 3 0 0 0 5 0L19 7z"></path>
+            <path d="M8 21h8"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed truncate my-text">
+            မြန်မာ ယူနစ်ပြောင်းလဲစက်
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 leading-snug truncate">
+            Myanmar Unit Converter
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Controls: Digit Toggle & Market/Exact Toggle -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Market vs Exact Rounding Toggle -->
+        <button
+          type="button"
+          id="btn-mode-toggle"
+          class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] sm:text-xs font-bold transition flex items-center gap-1.5 cursor-pointer min-h-[36px] my-text"
+          title="Switch between Market Rounding and Exact Standard"
+        >
+          <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+          <span id="mode-toggle-label">ဈေးသုံး</span>
+        </button>
+
+        <!-- Burmese / English Digits Toggle -->
+        <button
+          type="button"
+          id="btn-digit-toggle"
+          class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-[11px] sm:text-xs font-bold transition flex items-center gap-1 cursor-pointer min-h-[36px]"
+          title="Toggle Burmese Numerals (၁၂၃ / 123)"
+        >
+          <span id="digit-toggle-label">123</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container (pb-24 on mobile so nothing hides behind bottom nav) -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6 pb-24 sm:pb-10 space-y-5">
+
+    <!-- Quick-Scenario Chips: Swipeable horizontal strip on mobile, 5-column grid on desktop -->
+    <section aria-label="Quick Scenarios" class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+          </span>
+          <h2 class="text-xs sm:text-sm font-bold text-slate-800 my-text leading-relaxed">
+            တစ်ချက်နှိပ် အမြန်တွက်ရန် <span class="text-slate-400 font-normal hidden sm:inline">• Quick Scenarios</span>
+          </h2>
+        </div>
+        <span class="text-[11px] text-slate-400 sm:hidden my-text">ဘေးသို့ဆွဲကြည့်ပါ</span>
+      </div>
+
+      <div class="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 sm:pb-0 sm:grid sm:grid-cols-5">
+        <!-- Scenario 1: Water 1 Gallon -->
+        <button type="button" data-scenario="water_gal" class="scenario-btn snap-start shrink-0 w-[156px] sm:w-auto text-left p-3 rounded-xl bg-teal-50/70 hover:bg-teal-50 border border-teal-200/80 transition active:scale-[0.98] cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <svg class="w-4 h-4 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-teal-100 text-teal-900">10 lb</span>
+          </div>
+          <div class="text-xs font-bold text-slate-900 my-text leading-relaxed">ရေ ၁ ဂါလန်</div>
+          <div class="text-[11px] text-slate-500">1 Imp Gal Water</div>
+        </button>
+
+        <!-- Scenario 2: Market 50 Kyat-tha -->
+        <button type="button" data-scenario="market_half" class="scenario-btn snap-start shrink-0 w-[156px] sm:w-auto text-left p-3 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 transition active:scale-[0.98] cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <svg class="w-4 h-4 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M5 7l-2 5h4L5 7z"></path><path d="M19 7l-2 5h4l-2-5z"></path></svg>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900">800 g</span>
+          </div>
+          <div class="text-xs font-bold text-slate-900 my-text leading-relaxed">၅၀ ကျပ်သား</div>
+          <div class="text-[11px] text-slate-500">0.5 Viss Market</div>
+        </button>
+
+        <!-- Scenario 3: Cake 1 lb -->
+        <button type="button" data-scenario="cake_lb" class="scenario-btn snap-start shrink-0 w-[156px] sm:w-auto text-left p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition active:scale-[0.98] cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <svg class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="10" rx="2"></rect><path d="M7 10V7a5 5 0 0 1 10 0v3"></path></svg>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-800">450 g</span>
+          </div>
+          <div class="text-xs font-bold text-slate-900 my-text leading-relaxed">ကိတ်မုန့် ၁ ပေါင်</div>
+          <div class="text-[11px] text-slate-500">1 lb to Grams</div>
+        </button>
+
+        <!-- Scenario 4: Flour 1 Cup -->
+        <button type="button" data-scenario="flour_cup" class="scenario-btn snap-start shrink-0 w-[156px] sm:w-auto text-left p-3 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 transition active:scale-[0.98] cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <svg class="w-4 h-4 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path></svg>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900">150 g</span>
+          </div>
+          <div class="text-xs font-bold text-slate-900 my-text leading-relaxed">ဂျုံ ၁ ခွက်</div>
+          <div class="text-[11px] text-slate-500">1 Cup Flour</div>
+        </button>
+
+        <!-- Scenario 5: Rice 1 Pyi -->
+        <button type="button" data-scenario="rice_pyi" class="scenario-btn snap-start shrink-0 w-[156px] sm:w-auto text-left p-3 rounded-xl bg-teal-50/70 hover:bg-teal-50 border border-teal-200/80 transition active:scale-[0.98] cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <svg class="w-4 h-4 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16"></path><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M8 20h8"></path></svg>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-teal-100 text-teal-900">၈ ဗူး</span>
+          </div>
+          <div class="text-xs font-bold text-slate-900 my-text leading-relaxed">ဆန် ၁ ပြည်</div>
+          <div class="text-[11px] text-slate-500">8 Nozibu Tins</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Desktop Tab Bar (Hidden on mobile < 640px) -->
+    <nav aria-label="Main Tabs" class="hidden sm:flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+      <button type="button" data-tab="weight" class="nav-tab-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-teal-700 text-white font-bold text-xs lg:text-sm transition cursor-pointer my-text">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M5 7l-2.5 6a3 3 0 0 0 5 0L5 7z"></path><path d="M19 7l-2.5 6a3 3 0 0 0 5 0L19 7z"></path></svg>
+        <span>အလေးချိန် • Weight</span>
+      </button>
+      <button type="button" data-tab="volume" class="nav-tab-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs lg:text-sm transition cursor-pointer my-text">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+        <span>အရည်/ခွက် • Volume</span>
+      </button>
+      <button type="button" data-tab="kitchen" class="nav-tab-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs lg:text-sm transition cursor-pointer my-text">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path></svg>
+        <span>မီးဖိုချောင် • Kitchen</span>
+      </button>
+      <button type="button" data-tab="market" class="nav-tab-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs lg:text-sm transition cursor-pointer my-text">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M15 9.5c-.5-1-1.5-1.5-3-1.5-2 0-3 1-3 2s1 1.7 3 2 3 1 3 2-1 2-3 2c-1.5 0-2.5-.5-3-1.5"></path><path d="M12 6v2m0 8v2"></path></svg>
+        <span>ဈေးတွက်စက် • Price</span>
+      </button>
+      <button type="button" data-tab="reference" class="nav-tab-btn flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs lg:text-sm transition cursor-pointer my-text">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span>ဇယား • Reference</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: WEIGHT (အလေးချိန်)                                  -->
+    <!-- ========================================================= -->
+    <section id="tab-weight" class="tab-panel space-y-5">
+      <!-- Input Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 my-text leading-relaxed">အလေးချိန် ပြောင်းလဲတွက်ချက်ရန်</h2>
+            <p class="text-xs text-slate-500">ပိဿာ၊ ကျပ်သား၊ kg, g, lb, oz အချင်းချင်း တစ်ပြိုင်နက် ပြောင်းလဲပေးပါမည်။</p>
+          </div>
+          <span id="weight-mode-badge" class="self-start sm:self-auto text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 my-text">
+            ဈေးသုံး: 1 ပိဿာ = 1.6 kg
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+          <div class="md:col-span-6">
+            <label for="weight-input" class="block text-xs font-semibold text-slate-600 mb-1.5 my-text">ပမာဏ ရိုက်ထည့်ပါ • Amount</label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                inputmode="decimal"
+                id="weight-input"
+                value="1"
+                min="0"
+                step="any"
+                placeholder="0"
+                class="w-full text-2xl sm:text-3xl font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 pr-12 focus:bg-white focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 focus:outline-none transition"
+              />
+              <button type="button" id="btn-clear-weight" class="absolute right-2.5 w-8 h-8 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition cursor-pointer" title="Clear">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-6">
+            <label for="weight-unit" class="block text-xs font-semibold text-slate-600 mb-1.5 my-text">မူရင်း ယူနစ် • Unit</label>
+            <select
+              id="weight-unit"
+              class="w-full text-base sm:text-lg font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 focus:bg-white focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 focus:outline-none transition cursor-pointer my-text"
+            >
+              <option value="viss" selected>ပိဿာ (Viss)</option>
+              <option value="kyattha">ကျပ်သား (Kyat-tha)</option>
+              <option value="kg">ကီလိုဂရမ် (kg)</option>
+              <option value="g">ဂရမ် (g)</option>
+              <option value="lb">ပေါင် (lb)</option>
+              <option value="oz">အောင်စ (oz)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-semibold text-slate-400 my-text mr-1">အမြန်ရွေးရန်:</span>
+          <button type="button" data-val="0.25" class="weight-preset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-200 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">0.25</button>
+          <button type="button" data-val="0.5" class="weight-preset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-200 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">0.5</button>
+          <button type="button" data-val="1" class="weight-preset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-200 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">1</button>
+          <button type="button" data-val="2" class="weight-preset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-200 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">2</button>
+          <button type="button" data-val="5" class="weight-preset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-200 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">5</button>
+          <button type="button" data-val="10" class="weight-preset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-200 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">10</button>
+        </div>
+      </div>
+
+      <!-- Visual Brass Balance Scale & Viss/Kyat-tha/Pe Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Animated SVG Brass Balance Scale -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col items-center justify-between">
+          <div class="w-full flex items-center justify-between mb-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Visual Balance Scale</h3>
+            <span id="scale-compare-label" class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">vs 1 kg</span>
+          </div>
+
+          <svg viewBox="0 0 280 155" class="w-full max-w-[270px] h-auto" aria-label="Animated brass balance scale">
+            <!-- Base & Pillar -->
+            <rect x="85" y="138" width="110" height="10" rx="5" fill="#78350f"></rect>
+            <rect x="105" y="130" width="70" height="10" rx="3" fill="#b45309"></rect>
+            <rect x="135" y="54" width="10" height="80" rx="3" fill="#d97706"></rect>
+            <circle cx="140" cy="52" r="7" fill="#f59e0b" stroke="#78350f" stroke-width="2"></circle>
+
+            <!-- Rotating Beam Group -->
+            <g id="scale-beam-group">
+              <rect x="42" y="54" width="196" height="8" rx="4" fill="#d97706" stroke="#92400e" stroke-width="1.5"></rect>
+              <!-- Left Pan (User Input) -->
+              <line x1="56" y1="62" x2="36" y2="104" stroke="#92400e" stroke-width="1.8"></line>
+              <line x1="56" y1="62" x2="76" y2="104" stroke="#92400e" stroke-width="1.8"></line>
+              <path d="M26 104 Q56 122 86 104 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"></path>
+              <rect x="42" y="84" width="28" height="20" rx="4" fill="#0f766e"></rect>
+              <text x="56" y="98" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700" id="svg-left-weight">1.6k</text>
+
+              <!-- Right Pan (1 kg Reference) -->
+              <line x1="224" y1="62" x2="204" y2="104" stroke="#92400e" stroke-width="1.8"></line>
+              <line x1="224" y1="62" x2="244" y2="104" stroke="#92400e" stroke-width="1.8"></line>
+              <path d="M194 104 Q224 122 254 104 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"></path>
+              <rect x="210" y="86" width="28" height="18" rx="4" fill="#b45309"></rect>
+              <text x="224" y="98" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">1kg</text>
+            </g>
+          </svg>
+
+          <p id="scale-caption" class="text-xs text-slate-600 text-center my-text leading-relaxed mt-1">
+            ၁ ပိဿာသည် ၁ ကီလိုဂရမ်ထက် ပိုလေးပါသည်။
+          </p>
+        </div>
+
+        <!-- Visual Viss + Kyat-tha + Pe Breakdown Bar -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-center space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 my-text leading-relaxed">မြန်မာ့အလေးချိန် ခွဲခြမ်းပြသချက်</h3>
+              <p class="text-[11px] text-slate-500">ပိဿာ • ကျပ်သား • ပဲ (၁ ပိဿာ = ၁၀၀ ကျပ်သား၊ ၁ ကျပ်သား = ၁၆ ပဲ)</p>
+            </div>
+          </div>
+
+          <div id="breakdown-headline" class="text-xl sm:text-2xl font-extrabold text-teal-800 my-text leading-relaxed">
+            ၁ ပိဿာ • ၀ ကျပ်သား • ၀ ပဲ
+          </div>
+
+          <!-- Stacked Percentage Bar -->
+          <div class="w-full h-5 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex">
+            <div id="bar-viss" class="h-full bg-teal-700 transition-all duration-300" style="width: 100%;" title="ပိဿာ"></div>
+            <div id="bar-kyattha" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%;" title="ကျပ်သား"></div>
+            <div id="bar-pe" class="h-full bg-amber-300 transition-all duration-300" style="width: 0%;" title="ပဲ"></div>
+          </div>
+
+          <!-- Breakdown Chips -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-xl bg-teal-50 border border-teal-200/80 text-center">
+              <div class="text-[11px] font-semibold text-teal-800 my-text">ပိဿာ (Viss)</div>
+              <div id="chip-viss" class="text-lg sm:text-xl font-extrabold text-teal-900">1</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-center">
+              <div class="text-[11px] font-semibold text-amber-800 my-text">ကျပ်သား</div>
+              <div id="chip-kyattha" class="text-lg sm:text-xl font-extrabold text-amber-900">0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <div class="text-[11px] font-semibold text-slate-600 my-text">ပဲ (Pe)</div>
+              <div id="chip-pe" class="text-lg sm:text-xl font-extrabold text-slate-800">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsive Grid of Weight Conversion Result Cards -->
+      <div id="weight-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Populated dynamically via jQuery -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: VOLUME (အရည်/ခွက်)                                  -->
+    <!-- ========================================================= -->
+    <section id="tab-volume" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 my-text leading-relaxed">အရည်၊ ခွက်၊ ဇွန်းနှင့် ပြည် ပြောင်းလဲတွက်ချက်ရန်</h2>
+          <p class="text-xs text-slate-500">Liter, ml, Imperial/US Gallon, Cup, tbsp, tsp, ပြည် နှင့် နို့ဆီဗူး</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+          <div class="md:col-span-6">
+            <label for="volume-input" class="block text-xs font-semibold text-slate-600 mb-1.5 my-text">ပမာဏ ရိုက်ထည့်ပါ • Amount</label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                inputmode="decimal"
+                id="volume-input"
+                value="1"
+                min="0"
+                step="any"
+                placeholder="0"
+                class="w-full text-2xl sm:text-3xl font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 pr-12 focus:bg-white focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 focus:outline-none transition"
+              />
+              <button type="button" id="btn-clear-volume" class="absolute right-2.5 w-8 h-8 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition cursor-pointer" title="Clear">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-6">
+            <label for="volume-unit" class="block text-xs font-semibold text-slate-600 mb-1.5 my-text">မူရင်း ယူနစ် • Unit</label>
+            <select
+              id="volume-unit"
+              class="w-full text-base sm:text-lg font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 focus:bg-white focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 focus:outline-none transition cursor-pointer my-text"
+            >
+              <option value="imp_gal" selected>Imperial ဂါလန် (UK Gallon - 4.546 L)</option>
+              <option value="us_gal">US ဂါလန် (US Gallon - 3.785 L)</option>
+              <option value="l">လီတာ (Liter - L)</option>
+              <option value="ml">မီလီလီတာ (ml / cc)</option>
+              <option value="cup">ခွက် (Cup - 250 ml)</option>
+              <option value="tbsp">စားပွဲတင်ဇွန်း (tbsp - 15 ml)</option>
+              <option value="tsp">လက်ဖက်ရည်ဇွန်း (tsp - 5 ml)</option>
+              <option value="pyi">ပြည် (Pyi - 8 နို့ဆီဗူး)</option>
+              <option value="nozibu">နို့ဆီဗူး (Nozibu Tin - ~320 ml)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Water Weight Highlight Box -->
+      <div class="bg-gradient-to-r from-teal-800 to-teal-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 text-amber-300">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-teal-200 uppercase tracking-wider">Water Weight Highlight</div>
+            <h3 class="text-sm sm:text-base font-bold my-text leading-relaxed">ရေအလေးချိန် သီးသန့် (1 Imperial Gallon Water ≈ 10 lb)</h3>
+            <p class="text-xs text-teal-100/90 mt-0.5 my-text">ရေ ၁ လီတာ = ၁ ကီလိုဂရမ် အချိုးဖြင့် တွက်ချက်ပြသထားပါသည်။</p>
+          </div>
+        </div>
+        <div class="flex sm:flex-col items-center sm:items-end justify-between bg-white/10 border border-white/15 rounded-xl px-4 py-2.5 shrink-0">
+          <span class="text-xs text-teal-200 sm:hidden my-text">ခန့်မှန်း ရေအလေးချိန်</span>
+          <div id="water-weight-lb" class="text-xl sm:text-2xl font-extrabold text-amber-300">10 lb</div>
+          <div id="water-weight-sub" class="text-[11px] text-teal-100">4.55 kg • 2.84 Viss</div>
+        </div>
+      </div>
+
+      <!-- Volume Conversion Results Grid -->
+      <div id="volume-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Populated dynamically via jQuery -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: KITCHEN & GRAIN (မီးဖိုချောင်)                       -->
+    <!-- ========================================================= -->
+    <section id="tab-kitchen" class="tab-panel hidden space-y-5">
+      <!-- Interactive SVG Measuring Jug Simulator -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 my-text leading-relaxed">ခွက်ချိန်တိုင်းကိရိယာ • Measuring Jug Simulator</h2>
+            <p class="text-xs text-slate-500">ခလုတ်များကို နှိပ်၍ ရေနှင့် ဂျုံမှုန့် အလေးချိန်ကို လက်တွေ့ကြည့်ရှုပါ။</p>
+          </div>
+          <button type="button" id="btn-jug-reset" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            Reset
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- SVG Jug -->
+          <div class="md:col-span-5 flex justify-center">
+            <svg viewBox="0 0 200 220" class="w-48 sm:w-52 h-auto" aria-label="Interactive Measuring Jug">
+              <defs>
+                <clipPath id="jug-clip">
+                  <rect x="44" y="34" width="102" height="162" rx="12"></rect>
+                </clipPath>
+              </defs>
+              <!-- Jug Handle -->
+              <path d="M146 66 H168 A16 16 0 0 1 184 82 V136 A16 16 0 0 1 168 152 H146" fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"></path>
+              <!-- Jug Liquid -->
+              <g clip-path="url(#jug-clip)">
+                <rect id="jug-liquid-rect" x="44" y="196" width="102" height="0" fill="#14b8a6" opacity="0.85"></rect>
+              </g>
+              <!-- Jug Outer Glass -->
+              <rect x="44" y="34" width="102" height="162" rx="12" fill="none" stroke="#334155" stroke-width="4"></rect>
+              <!-- Pouring Lip -->
+              <path d="M44 40 L30 34 L44 50" fill="#cbd5e1" stroke="#334155" stroke-width="3" stroke-linejoin="round"></path>
+              <!-- Graduation Ticks (Max 500 ml) -->
+              <line x1="44" y1="164" x2="64" y2="164" stroke="#475569" stroke-width="2"></line>
+              <text x="68" y="167" font-size="9" fill="#475569" font-weight="700">100 ml</text>
+              <line x1="44" y1="132" x2="64" y2="132" stroke="#475569" stroke-width="2"></line>
+              <text x="68" y="135" font-size="9" fill="#475569" font-weight="700">200 ml</text>
+              <line x1="44" y1="115" x2="72" y2="115" stroke="#b45309" stroke-width="2"></line>
+              <text x="76" y="118" font-size="9" fill="#b45309" font-weight="700">1 Cup (250)</text>
+              <line x1="44" y1="99" x2="64" y2="99" stroke="#475569" stroke-width="2"></line>
+              <text x="68" y="102" font-size="9" fill="#475569" font-weight="700">300 ml</text>
+              <line x1="44" y1="67" x2="64" y2="67" stroke="#475569" stroke-width="2"></line>
+              <text x="68" y="70" font-size="9" fill="#475569" font-weight="700">400 ml</text>
+              <line x1="44" y1="36" x2="72" y2="36" stroke="#475569" stroke-width="2"></line>
+              <text x="76" y="47" font-size="9" fill="#475569" font-weight="700">500 ml max</text>
+            </svg>
+          </div>
+
+          <!-- Controls & Live Readouts -->
+          <div class="md:col-span-7 space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-add-ml="5" class="jug-add-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-center transition active:scale-95 cursor-pointer">
+                <div class="text-sm font-extrabold text-teal-700">+1 tsp</div>
+                <div class="text-[11px] text-slate-500 my-text">5 ml</div>
+              </button>
+              <button type="button" data-add-ml="15" class="jug-add-btn p-3 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-center transition active:scale-95 cursor-pointer">
+                <div class="text-sm font-extrabold text-teal-700">+1 tbsp</div>
+                <div class="text-[11px] text-slate-500 my-text">15 ml</div>
+              </button>
+              <button type="button" data-add-ml="50" class="jug-add-btn p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-center transition active:scale-95 cursor-pointer">
+                <div class="text-sm font-extrabold text-amber-800">+1 ဆွမ်း</div>
+                <div class="text-[11px] text-amber-700">50 ml</div>
+              </button>
+              <button type="button" data-add-ml="250" class="jug-add-btn p-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-center transition active:scale-95 cursor-pointer">
+                <div class="text-sm font-extrabold">+1 Cup</div>
+                <div class="text-[11px] text-teal-100">250 ml</div>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-center">
+                <div class="text-[11px] font-semibold text-teal-800 my-text">ပမာဏ (ml)</div>
+                <div id="jug-ml-val" class="text-xl sm:text-2xl font-extrabold text-teal-900">0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-[11px] font-semibold text-slate-600 my-text">ရေ အလေးချိန်</div>
+                <div id="jug-water-g" class="text-xl sm:text-2xl font-extrabold text-slate-900">0 g</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                <div class="text-[11px] font-semibold text-amber-800 my-text">ဂျုံမှုန့် (150g/ခွက်)</div>
+                <div id="jug-flour-g" class="text-xl sm:text-2xl font-extrabold text-amber-900">0 g</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 my-text">
+              မှတ်ချက်: အများဆုံး 500 ml (၂ ခွက်) အထိ ဖြည့်ကြည့်နိုင်ပါသည်။ 3 tsp = 1 tbsp • 16 tbsp ≈ 1 cup (250 ml)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Myanmar Traditional Grain Converter -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 my-text leading-relaxed">မြန်မာ့ရိုးရာ ဆန်၊ စပါး အတိုင်းအတာ ပြောင်းလဲစက်</h2>
+          <p class="text-xs text-slate-500">တင်း • ခွဲ • စိတ် • ပြည် • နို့ဆီဗူး (၁ တင်း = ၁၆ ပြည် = ၁၂၈ နို့ဆီဗူး)</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+          <div class="md:col-span-6">
+            <label for="grain-input" class="block text-xs font-semibold text-slate-600 mb-1.5 my-text">ပမာဏ • Amount</label>
+            <input type="number" inputmode="decimal" id="grain-input" value="1" min="0" step="any" class="w-full text-2xl font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 focus:bg-white focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div class="md:col-span-6">
+            <label for="grain-unit" class="block text-xs font-semibold text-slate-600 mb-1.5 my-text">ယူနစ် • Grain Unit</label>
+            <select id="grain-unit" class="w-full text-base font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 focus:bg-white focus:border-teal-600 focus:outline-none my-text">
+              <option value="tint" selected>တင်း (Tin - 16 Pyi)</option>
+              <option value="khwal">ခွဲ (Khwal - 8 Pyi)</option>
+              <option value="sate">စိတ် (Sate - 4 Pyi)</option>
+              <option value="pyi">ပြည် (Pyi - 8 Nozibu)</option>
+              <option value="nozibu">နို့ဆီဗူး (Nozibu Tin)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="grain-results-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-2">
+          <!-- Populated via jQuery -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: MARKET PRICE CALCULATOR (ဈေးတွက်စက်)                 -->
+    <!-- ========================================================= -->
+    <section id="tab-market" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 my-text leading-relaxed">ဈေးနှုန်းတွက်ချက်စက် • Market Price Calculator</h2>
+          <p class="text-xs text-slate-500">၁ ပိဿာ သို့မဟုတ် ၁ ကီလို ဈေးနှုန်းထည့်ပြီး ဝယ်လိုသော ကျပ်သား/ဂရမ် တန်ဖိုးကို ချက်ချင်းတွက်ပါ။</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Base Price -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs font-bold text-slate-700 my-text">အဆင့် (၁) • မူရင်းဈေးနှုန်း (ကျပ် / MMK)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="number" inputmode="numeric" id="price-base" value="20000" min="0" step="500" class="w-full text-xl font-extrabold bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 focus:border-teal-600 focus:outline-none" />
+              <select id="price-base-unit" class="w-full text-sm font-bold bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:border-teal-600 focus:outline-none my-text">
+                <option value="viss" selected>၁ ပိဿာ (1 Viss)</option>
+                <option value="kg">၁ ကီလိုဂရမ် (1 kg)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Buy Quantity -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs font-bold text-slate-700 my-text">အဆင့် (၂) • ဝယ်ယူမည့် ပမာဏ</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="number" inputmode="decimal" id="price-qty" value="25" min="0" step="any" class="w-full text-xl font-extrabold bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 focus:border-teal-600 focus:outline-none" />
+              <select id="price-qty-unit" class="w-full text-sm font-bold bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:border-teal-600 focus:outline-none my-text">
+                <option value="kyattha" selected>ကျပ်သား (Kyat-tha)</option>
+                <option value="g">ဂရမ် (g)</option>
+                <option value="viss">ပိဿာ (Viss)</option>
+                <option value="kg">ကီလိုဂရမ် (kg)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Portion Slider + Quick Pills -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600 my-text">
+            <span>ဆွဲရွှေ့ရန် (ကျပ်သား): <strong id="slider-kt-label" class="text-teal-700">25 ကျပ်သား</strong></span>
+            <span>၁ ပိဿာ = ၁၀၀ ကျပ်သား</span>
+          </div>
+          <input type="range" id="market-slider" min="5" max="100" step="5" value="25" class="w-full portion-slider" />
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-kt="10" class="portion-pill px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer my-text">၁၀ ကျပ်သား</button>
+            <button type="button" data-kt="25" class="portion-pill px-3 py-1.5 rounded-lg bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900 transition cursor-pointer my-text">၂၅ ကျပ်သား</button>
+            <button type="button" data-kt="50" class="portion-pill px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer my-text">၅၀ ကျပ်သား</button>
+            <button type="button" data-kt="100" class="portion-pill px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer my-text">၁ ပိဿာ</button>
+          </div>
+        </div>
+
+        <!-- Total Cost Result Banner -->
+        <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-100">Total Cost • ကျသင့်ငွေ</div>
+            <div id="market-breakdown-note" class="text-xs text-amber-50 mt-0.5 my-text">25 ကျပ်သား ≈ 400 g</div>
+          </div>
+          <div class="text-3xl sm:text-4xl font-extrabold tracking-tight" id="market-total-cost">5,000 MMK</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: REFERENCE (ဇယား - 4-Part Cheat Sheet)               -->
+    <!-- ========================================================= -->
+    <section id="tab-reference" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 my-text leading-relaxed">တိုင်းတာမှု အခြေခံဇယား (၄ ပိုင်း)</h2>
+          <div class="relative w-full sm:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+            <input type="text" id="ref-search" placeholder="Search (e.g. viss, lb, cup)..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <div id="ref-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Part 1 -->
+        <article class="ref-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3" data-keywords="part 1 basic weight kg g lb pound gram">
+          <h3 class="text-sm font-extrabold text-teal-800 border-b border-slate-100 pb-2 my-text leading-relaxed">
+            အပိုင်း ၁: အခြေခံ အလေးချိန် (Basic Weights)
+          </h3>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800">1 kg</span><span class="text-slate-600">1,000 g (၁၀၀၀ ဂရမ်)</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800">1 kg</span><span class="text-slate-600">2.2 lb (၂.၂ ပေါင်)</span></li>
+            <li class="flex justify-between gap-2 py-1"><span class="font-bold text-slate-800">1 lb</span><span class="text-slate-600">450 g (ဈေးသုံး) / 453.59 g (အတိအကျ)</span></li>
+          </ul>
+        </article>
+
+        <!-- Part 2 -->
+        <article class="ref-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3" data-keywords="part 2 burmese weight viss kyattha oz lb kg g ပိဿာ ကျပ်သား">
+          <h3 class="text-sm font-extrabold text-amber-800 border-b border-slate-100 pb-2 my-text leading-relaxed">
+            အပိုင်း ၂: မြန်မာ့ အလေးချိန်ယူနစ်များ (Burmese Weights)
+          </h3>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">1 viss (၁ ပိဿာ)</span><span class="text-slate-600">1.6 kg / 1,600 g</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">1 viss (၁ ပိဿာ)</span><span class="text-slate-600">57.6 oz / 3.5 lb</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">1 kyat-tha (၁ ကျပ်သား)</span><span class="text-slate-600">16.3 g / 0.576 oz</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800">1 kg</span><span class="text-slate-600 my-text">60 – 61.2 ကျပ်သား</span></li>
+            <li class="flex justify-between gap-2 py-1"><span class="font-bold text-slate-800">1 g</span><span class="text-slate-600 my-text">0.061 ကျပ်သား</span></li>
+          </ul>
+        </article>
+
+        <!-- Part 3 -->
+        <article class="ref-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3" data-keywords="part 3 volume cup spoon litre ml oz tbsp tsp ခွက် ဇွန်း လီတာ">
+          <h3 class="text-sm font-extrabold text-teal-800 border-b border-slate-100 pb-2 my-text leading-relaxed">
+            အပိုင်း ၃: ပမာဏနှင့် ခွက်/ဇွန်း တိုင်းတာမှု (Volume)
+          </h3>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800">1 L (၁ လီတာ)</span><span class="text-slate-600">1,000 ml (cc)</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">1 cup (၁ ခွက်)</span><span class="text-slate-600">250 ml / 8 oz</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">1 tbsp (စားပွဲတင်ဇွန်း)</span><span class="text-slate-600">15 ml</span></li>
+            <li class="flex justify-between gap-2 py-1"><span class="font-bold text-slate-800 my-text">1 tsp (လက်ဖက်ရည်ဇွန်း)</span><span class="text-slate-600">5 ml</span></li>
+          </ul>
+        </article>
+
+        <!-- Part 4 -->
+        <article class="ref-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3" data-keywords="part 4 special quirky gallon water lb handful flour tsp tbsp cup တင်း ဆွမ်း ဂျုံ">
+          <h3 class="text-sm font-extrabold text-amber-800 border-b border-slate-100 pb-2 my-text leading-relaxed">
+            အပိုင်း ၄: သီးသန့်နှင့် ဆန်းဆန်း တိုင်းတာမှုများ (Special)
+          </h3>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800">1 gallon water (ရေ)</span><span class="text-slate-600">10 lb (ပေါင်)</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">1 တင်း</span><span class="text-slate-600 my-text">9 ဂါလန် (approx.)</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">Handful (၁ ဆွမ်း)</span><span class="text-slate-600">50 ml</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">3 handfuls (၃ ဆွမ်း)</span><span class="text-slate-600">150 ml</span></li>
+            <li class="flex justify-between gap-2 py-1 border-b border-slate-50"><span class="font-bold text-slate-800 my-text">1 cup flour (ဂျုံမှုန့်)</span><span class="text-slate-600">150 g</span></li>
+            <li class="flex justify-between gap-2 py-1"><span class="font-bold text-slate-800">3 tsp = 1 tbsp</span><span class="text-slate-600">16 tbsp ≈ 1 cup</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification (Above mobile bottom nav bar) -->
+  <div id="toast-box" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg border border-slate-700 flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-2 max-w-[90vw]">
+    <svg class="w-4 h-4 text-teal-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+    <span id="toast-text" class="truncate">Copied!</span>
+  </div>
+
+  <!-- Fixed Sticky Bottom Navigation Bar for Mobile (< 640px) -->
+  <nav aria-label="Mobile Navigation" class="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] px-1.5 pt-1.5 safe-bottom">
+    <div class="grid grid-cols-5 gap-1">
+      <button type="button" data-tab="weight" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl bg-teal-700 text-white font-bold text-[10px] transition cursor-pointer my-text">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M5 7l-2.5 6a3 3 0 0 0 5 0L5 7z"></path><path d="M19 7l-2.5 6a3 3 0 0 0 5 0L19 7z"></path></svg>
+        <span>အလေးချိန်</span>
+      </button>
+      <button type="button" data-tab="volume" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-600 font-semibold text-[10px] transition cursor-pointer my-text">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+        <span>အရည်/ခွက်</span>
+      </button>
+      <button type="button" data-tab="kitchen" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-600 font-semibold text-[10px] transition cursor-pointer my-text">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path></svg>
+        <span>မီးဖိုချောင်</span>
+      </button>
+      <button type="button" data-tab="market" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-600 font-semibold text-[10px] transition cursor-pointer my-text">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M15 9.5c-.5-1-1.5-1.5-3-1.5-2 0-3 1-3 2s1 1.7 3 2 3 1 3 2-1 2-3 2c-1.5 0-2.5-.5-3-1.5"></path></svg>
+        <span>ဈေးတွက်စက်</span>
+      </button>
+      <button type="button" data-tab="reference" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-600 font-semibold text-[10px] transition cursor-pointer my-text">
+        <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span>ဇယား</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Application Script -->
+  <script>
+    $(document).ready(function () {
+      // ============================================================
+      // STATE
+      // ============================================================
+      let isMarketMode = true;   // true = 1 viss = 1600g, 1 lb = 450g
+      let useBurmeseDigits = false;
+      let jugMl = 0;
+      let toastTimer = null;
+
+      const MY_DIGITS = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
+
+      function toDisplayDigits(str) {
+        if (!useBurmeseDigits) return String(str);
+        return String(str).replace(/\d/g, function (d) { return MY_DIGITS[Number(d)]; });
+      }
+
+      function formatNum(num, decimals) {
+        if (!isFinite(num)) return toDisplayDigits('0');
+        const d = (typeof decimals === 'number') ? decimals : 2;
+        const fixed = Number(num.toFixed(d));
+        const formatted = fixed.toLocaleString('en-US', { maximumFractionDigits: d });
+        return toDisplayDigits(formatted);
+      }
+
+      function showToast(msg) {
+        $('#toast-text').text(msg);
+        $('#toast-box').removeClass('opacity-0 translate-y-2 pointer-events-none').addClass('opacity-100 translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          $('#toast-box').removeClass('opacity-100 translate-y-0').addClass('opacity-0 translate-y-2 pointer-events-none');
+        }, 2000);
+      }
+
+      function copyText(text) {
+        const $temp = $('<textarea>').val(text).css({ position: 'fixed', left: '-9999px' }).appendTo('body');
+        $temp[0].select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied: ' + text);
+        } catch (err) {
+          showToast('Copy failed');
+        }
+        $temp.remove();
+      }
+
+      // ============================================================
+      // TAB SWITCHING
+      // ============================================================
+      function switchTab(tabName) {
+        $('.tab-panel').addClass('hidden');
+        $('#tab-' + tabName).removeClass('hidden');
+
+        // Reset both desktop & mobile nav buttons
+        $('.nav-tab-btn').removeClass('bg-teal-700 text-white font-bold').addClass('text-slate-600 font-semibold');
+        $('.nav-tab-btn[data-tab="' + tabName + '"]').addClass('bg-teal-700 text-white font-bold').removeClass('text-slate-600 font-semibold');
+      }
+
+      $('.nav-tab-btn').on('click', function () {
+        switchTab($(this).data('tab'));
+      });
+
+      // ============================================================
+      // HEADER TOGGLES: MARKET/EXACT & BURMESE DIGITS
+      // ============================================================
+      $('#btn-mode-toggle').on('click', function () {
+        isMarketMode = !isMarketMode;
+        if (isMarketMode) {
+          $('#mode-toggle-label').text('ဈေးသုံး');
+          $('#weight-mode-badge').text('ဈေးသုံး: 1 ပိဿာ = 1.6 kg');
+        } else {
+          $('#mode-toggle-label').text('အတိအကျ');
+          $('#weight-mode-badge').text('အတိအကျ: 1 ပိဿာ = 1.6329 kg');
+        }
+        updateWeight();
+        updateMarketPrice();
+      });
+
+      $('#btn-digit-toggle').on('click', function () {
+        useBurmeseDigits = !useBurmeseDigits;
+        $('#digit-toggle-label').text(useBurmeseDigits ? '၁၂၃' : '123');
+        updateWeight();
+        updateVolume();
+        updateJug();
+        updateGrain();
+        updateMarketPrice();
+      });
+
+      // ============================================================
+      // WEIGHT CONVERTER
+      // ============================================================
+      function getWeightFactors() {
+        const vissG = isMarketMode ? 1600 : 1632.93;
+        const lbG = isMarketMode ? 450 : 453.592;
+        return {
+          viss: vissG,
+          kyattha: vissG / 100,
+          kg: 1000,
+          g: 1,
+          lb: lbG,
+          oz: lbG / 16
+        };
+      }
+
+      function updateWeight() {
+        const rawVal = parseFloat($('#weight-input').val());
+        const val = isNaN(rawVal) || rawVal < 0 ? 0 : rawVal;
+        const unit = $('#weight-unit').val();
+        const factors = getWeightFactors();
+
+        const grams = val * factors[unit];
+        const totalViss = grams / factors.viss;
+
+        // Animated SVG balance scale (Compare against 1 kg = 1000g)
+        const diff = (grams - 1000) / 1000;
+        const angle = Math.max(-14, Math.min(14, -diff * 12));
+        $('#scale-beam-group').css('transform', 'rotate(' + angle + 'deg)');
+        const shortG = grams >= 1000 ? (grams / 1000).toFixed(1) + 'k' : Math.round(grams) + 'g';
+        $('#svg-left-weight').text(shortG);
+
+        if (grams === 0) {
+          $('#scale-caption').text('ပမာဏ ရိုက်ထည့်၍ နှိုင်းယှဉ်ကြည့်ပါ။');
+        } else if (grams > 1020) {
+          $('#scale-caption').text('ဤအလေးချိန်သည် ၁ ကီလိုဂရမ်ထက် ပိုလေးပါသည်။');
+        } else if (grams < 980) {
+          $('#scale-caption').text('ဤအလေးချိန်သည် ၁ ကီလိုဂရမ်ထက် ပေါ့ပါသည်။');
+        } else {
+          $('#scale-caption').text('၁ ကီလိုဂရမ်နှင့် အလေးချိန် ညီမျှနီးပါး ဖြစ်ပါသည်။');
+        }
+
+        // Viss + Kyat-tha + Pe breakdown
+        const totalPe = (grams / factors.kyattha) * 16;
+        const wViss = Math.floor(totalPe / 1600);
+        const remAfterViss = totalPe - wViss * 1600;
+        const wKyattha = Math.floor(remAfterViss / 16);
+        const wPe = Math.round(remAfterViss - wKyattha * 16);
+
+        $('#chip-viss').text(toDisplayDigits(wViss));
+        $('#chip-kyattha').text(toDisplayDigits(wKyattha));
+        $('#chip-pe').text(toDisplayDigits(wPe));
+        $('#breakdown-headline').text(
+          toDisplayDigits(wViss) + ' ပိဿာ • ' + toDisplayDigits(wKyattha) + ' ကျပ်သား • ' + toDisplayDigits(wPe) + ' ပဲ'
+        );
+
+        const totalUnitsForBar = Math.max(1, wViss * 100 + wKyattha + wPe / 16);
+        $('#bar-viss').css('width', ((wViss * 100) / totalUnitsForBar * 100) + '%');
+        $('#bar-kyattha').css('width', (wKyattha / totalUnitsForBar * 100) + '%');
+        $('#bar-pe').css('width', ((wPe / 16) / totalUnitsForBar * 100) + '%');
+
+        // Build result cards
+        const meta = [
+          { key: 'viss', label: 'ပိဿာ (Viss)', dec: 3, accent: 'border-l-teal-700' },
+          { key: 'kyattha', label: 'ကျပ်သား (Kyat-tha)', dec: 2, accent: 'border-l-amber-500' },
+          { key: 'kg', label: 'ကီလိုဂရမ် (kg)', dec: 3, accent: 'border-l-slate-700' },
+          { key: 'g', label: 'ဂရမ် (g)', dec: 1, accent: 'border-l-slate-400' },
+          { key: 'lb', label: 'ပေါင် (lb)', dec: 2, accent: 'border-l-teal-500' },
+          { key: 'oz', label: 'အောင်စ (oz)', dec: 2, accent: 'border-l-amber-400' }
+        ];
+
+        let html = '';
+        meta.forEach(function (item) {
+          const resultVal = grams / factors[item.key];
+          const displayVal = formatNum(resultVal, item.dec);
+          const rawCopy = resultVal.toFixed(item.dec).replace(/\.?0+$/, '') + ' ' + item.key;
+          const activeRing = item.key === unit ? 'ring-2 ring-teal-500/30 bg-teal-50/40' : 'bg-white';
+
+          html += '<div class="' + activeRing + ' rounded-2xl p-4 border border-slate-200 border-l-4 ' + item.accent + ' shadow-sm flex items-center justify-between gap-2">';
+          html += '  <div class="min-w-0">';
+          html += '    <div class="text-xs font-semibold text-slate-500 my-text truncate">' + item.label + '</div>';
+          html += '    <div class="text-xl sm:text-2xl font-extrabold text-slate-900 truncate mt-0.5">' + displayVal + '</div>';
+          html += '  </div>';
+          html += '  <button type="button" data-copy="' + rawCopy + '" class="copy-btn p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0 cursor-pointer" title="Copy">';
+          html += '    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+          html += '  </button>';
+          html += '</div>';
+        });
+
+        $('#weight-results-grid').html(html);
+      }
+
+      $('#weight-input, #weight-unit').on('input change', updateWeight);
+      $('#btn-clear-weight').on('click', function () {
+        $('#weight-input').val('').focus();
+        updateWeight();
+      });
+      $('.weight-preset').on('click', function () {
+        $('#weight-input').val($(this).data('val'));
+        updateWeight();
+      });
+
+      // ============================================================
+      // VOLUME CONVERTER
+      // ============================================================
+      const VOLUME_ML = {
+        imp_gal: 4546.09,
+        us_gal: 3785.41,
+        l: 1000,
+        ml: 1,
+        cup: 250,
+        tbsp: 15,
+        tsp: 5,
+        pyi: 2560,
+        nozibu: 320
+      };
+
+      function updateVolume() {
+        const rawVal = parseFloat($('#volume-input').val());
+        const val = isNaN(rawVal) || rawVal < 0 ? 0 : rawVal;
+        const unit = $('#volume-unit').val();
+        const ml = val * VOLUME_ML[unit];
+
+        // Water weight highlight (1 L water ≈ 1 kg)
+        const waterKg = ml / 1000;
+        const waterLb = waterKg * 2.20462;
+        const waterViss = waterKg / (isMarketMode ? 1.6 : 1.63293);
+        $('#water-weight-lb').text(formatNum(waterLb, 2) + ' lb');
+        $('#water-weight-sub').text(formatNum(waterKg, 2) + ' kg • ' + formatNum(waterViss, 2) + ' Viss');
+
+        const meta = [
+          { key: 'l', label: 'လီတာ (Liter)', dec: 3, accent: 'border-l-teal-700' },
+          { key: 'ml', label: 'မီလီလီတာ (ml)', dec: 0, accent: 'border-l-teal-500' },
+          { key: 'imp_gal', label: 'Imperial ဂါလန် (UK)', dec: 3, accent: 'border-l-slate-700' },
+          { key: 'us_gal', label: 'US ဂါလန် (US)', dec: 3, accent: 'border-l-slate-500' },
+          { key: 'cup', label: 'ခွက် (Cup - 250ml)', dec: 2, accent: 'border-l-amber-500' },
+          { key: 'tbsp', label: 'စားပွဲတင်ဇွန်း (tbsp)', dec: 1, accent: 'border-l-amber-400' },
+          { key: 'tsp', label: 'လက်ဖက်ရည်ဇွန်း (tsp)', dec: 1, accent: 'border-l-amber-300' },
+          { key: 'pyi', label: 'ပြည် (Pyi)', dec: 2, accent: 'border-l-teal-600' },
+          { key: 'nozibu', label: 'နို့ဆီဗူး (Nozibu)', dec: 2, accent: 'border-l-slate-600' }
+        ];
+
+        let html = '';
+        meta.forEach(function (item) {
+          const resultVal = ml / VOLUME_ML[item.key];
+          const displayVal = formatNum(resultVal, item.dec);
+          const rawCopy = resultVal.toFixed(item.dec).replace(/\.?0+$/, '') + ' ' + item.key;
+
+          html += '<div class="bg-white rounded-2xl p-4 border border-slate-200 border-l-4 ' + item.accent + ' shadow-sm flex items-center justify-between gap-2">';
+          html += '  <div class="min-w-0">';
+          html += '    <div class="text-xs font-semibold text-slate-500 my-text truncate">' + item.label + '</div>';
+          html += '    <div class="text-xl sm:text-2xl font-extrabold text-slate-900 truncate mt-0.5">' + displayVal + '</div>';
+          html += '  </div>';
+          html += '  <button type="button" data-copy="' + rawCopy + '" class="copy-btn p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0 cursor-pointer" title="Copy">';
+          html += '    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+          html += '  </button>';
+          html += '</div>';
+        });
+
+        $('#volume-results-grid').html(html);
+      }
+
+      $('#volume-input, #volume-unit').on('input change', updateVolume);
+      $('#btn-clear-volume').on('click', function () {
+        $('#volume-input').val('').focus();
+        updateVolume();
+      });
+
+      // Delegated copy handler for both Weight & Volume cards
+      $(document).on('click', '.copy-btn', function () {
+        copyText($(this).data('copy'));
+      });
+
+      // ============================================================
+      // KITCHEN: SVG MEASURING JUG SIMULATOR
+      // ============================================================
+      function updateJug() {
+        const clamped = Math.min(500, Math.max(0, jugMl));
+        const pct = clamped / 500;
+        const maxH = 160;
+        const h = pct * maxH;
+        const y = 196 - h;
+
+        $('#jug-liquid-rect').attr({ y: y, height: h });
+        $('#jug-ml-val').text(formatNum(jugMl, 0));
+        $('#jug-water-g').text(formatNum(jugMl, 0) + ' g');
+        // 1 cup (250 ml) flour = 150 g => 0.6 g per ml
+        $('#jug-flour-g').text(formatNum(jugMl * 0.6, 0) + ' g');
+      }
+
+      $('.jug-add-btn').on('click', function () {
+        const add = Number($(this).data('add-ml'));
+        jugMl = Math.min(500, jugMl + add);
+        updateJug();
+      });
+
+      $('#btn-jug-reset').on('click', function () {
+        jugMl = 0;
+        updateJug();
+      });
+
+      // ============================================================
+      // KITCHEN: TRADITIONAL GRAIN CONVERTER
+      // ============================================================
+      const GRAIN_NOZIBU = {
+        tint: 128,
+        khwal: 64,
+        sate: 32,
+        pyi: 8,
+        nozibu: 1
+      };
+
+      function updateGrain() {
+        const rawVal = parseFloat($('#grain-input').val());
+        const val = isNaN(rawVal) || rawVal < 0 ? 0 : rawVal;
+        const unit = $('#grain-unit').val();
+        const totalNozibu = val * GRAIN_NOZIBU[unit];
+
+        const items = [
+          { key: 'tint', label: 'တင်း (Tin)', dec: 2 },
+          { key: 'khwal', label: 'ခွဲ (Khwal)', dec: 2 },
+          { key: 'sate', label: 'စိတ် (Sate)', dec: 2 },
+          { key: 'pyi', label: 'ပြည် (Pyi)', dec: 1 },
+          { key: 'nozibu', label: 'နို့ဆီဗူး', dec: 0 }
+        ];
+
+        let html = '';
+        items.forEach(function (it) {
+          html += '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">';
+          html += '  <div class="text-[11px] font-semibold text-slate-500 my-text">' + it.label + '</div>';
+          html += '  <div class="text-lg font-extrabold text-slate-900 mt-0.5">' + formatNum(totalNozibu / GRAIN_NOZIBU[it.key], it.dec) + '</div>';
+          html += '</div>';
+        });
+        $('#grain-results-grid').html(html);
+      }
+
+      $('#grain-input, #grain-unit').on('input change', updateGrain);
+
+      // ============================================================
+      // MARKET PRICE CALCULATOR
+      // ============================================================
+      function updateMarketPrice() {
+        const basePrice = Math.max(0, parseFloat($('#price-base').val()) || 0);
+        const baseUnit = $('#price-base-unit').val();
+        const qty = Math.max(0, parseFloat($('#price-qty').val()) || 0);
+        const qtyUnit = $('#price-qty-unit').val();
+        const vissG = isMarketMode ? 1600 : 1632.93;
+
+        const pricePerGram = baseUnit === 'viss' ? basePrice / vissG : basePrice / 1000;
+        let grams = qty;
+        if (qtyUnit === 'kyattha') grams = qty * (vissG / 100);
+        else if (qtyUnit === 'viss') grams = qty * vissG;
+        else if (qtyUnit === 'kg') grams = qty * 1000;
+
+        const totalMMK = grams * pricePerGram;
+        $('#market-total-cost').text(formatNum(totalMMK, 0) + ' MMK');
+        $('#market-breakdown-note').text(
+          formatNum(qty, 1) + ' ' + qtyUnit + ' ≈ ' + formatNum(grams, 0) + ' g (' + formatNum(grams / (vissG / 100), 1) + ' ကျပ်သား)'
+        );
+      }
+
+      $('#price-base, #price-base-unit, #price-qty, #price-qty-unit').on('input change', updateMarketPrice);
+
+      $('#market-slider').on('input', function () {
+        const kt = Number($(this).val());
+        $('#price-qty').val(kt);
+        $('#price-qty-unit').val('kyattha');
+        $('#slider-kt-label').text(toDisplayDigits(kt) + ' ကျပ်သား');
+        updateMarketPrice();
+      });
+
+      $('.portion-pill').on('click', function () {
+        const kt = Number($(this).data('kt'));
+        $('#market-slider').val(kt);
+        $('#price-qty').val(kt);
+        $('#price-qty-unit').val('kyattha');
+        $('#slider-kt-label').text(toDisplayDigits(kt) + ' ကျပ်သား');
+        $('.portion-pill').removeClass('bg-amber-100 border-amber-300 text-amber-900').addClass('bg-slate-100 border-slate-200 text-slate-700');
+        $(this).addClass('bg-amber-100 border-amber-300 text-amber-900').removeClass('bg-slate-100 border-slate-200 text-slate-700');
+        updateMarketPrice();
+      });
+
+      // ============================================================
+      // QUICK SCENARIO CARDS
+      // ============================================================
+      $('.scenario-btn').on('click', function () {
+        const s = $(this).data('scenario');
+        if (s === 'water_gal') {
+          switchTab('volume');
+          $('#volume-input').val(1);
+          $('#volume-unit').val('imp_gal');
+          updateVolume();
+        } else if (s === 'market_half') {
+          switchTab('weight');
+          $('#weight-input').val(50);
+          $('#weight-unit').val('kyattha');
+          updateWeight();
+        } else if (s === 'cake_lb') {
+          switchTab('weight');
+          $('#weight-input').val(1);
+          $('#weight-unit').val('lb');
+          updateWeight();
+        } else if (s === 'flour_cup') {
+          switchTab('kitchen');
+          jugMl = 250;
+          updateJug();
+        } else if (s === 'rice_pyi') {
+          switchTab('kitchen');
+          $('#grain-input').val(1);
+          $('#grain-unit').val('pyi');
+          updateGrain();
+        }
+      });
+
+      // ============================================================
+      // REFERENCE SEARCH
+      // ============================================================
+      $('#ref-search').on('input', function () {
+        const q = $(this).val().trim().toLowerCase();
+        $('.ref-card').each(function () {
+          const text = ($(this).text() + ' ' + $(this).data('keywords')).toLowerCase();
+          $(this).toggle(!q || text.indexOf(q) !== -1);
+        });
+      });
+
+      // Initial render
+      updateWeight();
+      updateVolume();
+      updateJug();
+      updateGrain();
+      updateMarketPrice();
+    });
+  </script>
+</body>
+</html>

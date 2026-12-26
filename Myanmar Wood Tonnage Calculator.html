@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>သစ်တန် တွက်ချက်စက်နှင့် လမ်းညွှန် | Wood Tonnage Calculator</title>
+    
+    <!-- Google Fonts: Padauk & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Padauk', 'Inter', 'sans-serif'],
+                        mono: ['Inter', 'monospace']
+                    },
+                    colors: {
+                        wood: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            200: '#eaddd7',
+                            300: '#e0cec7',
+                            400: '#d2bab0',
+                            500: '#bfa094',
+                            600: '#a18072',
+                            700: '#846358',
+                            800: '#6f4e37',
+                            900: '#4a3222',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar and subtle transitions */
+        body {
+            font-family: 'Padauk', 'Inter', sans-serif;
+            background-color: #faf7f5;
+            color: #1e293b;
+        }
+        .number-font {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Hide number input arrows for cleaner UI */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-gradient-to-r from-amber-900 via-wood-900 to-amber-950 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Timber / Wood Icon SVG -->
+                <div class="bg-amber-600/30 border border-amber-400/40 p-2.5 rounded-xl shadow-inner">
+                    <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide text-amber-50 leading-tight">
+                        သစ်တန် တွက်ချက်စက်နှင့် လမ်းညွှန်
+                    </h1>
+                    <p class="text-xs sm:text-sm text-amber-200/90">
+                        Myanmar Wood Tonnage Calculator & Standard Dimensions
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Quick Navigation Pills -->
+            <nav class="flex items-center gap-2 text-xs sm:text-sm">
+                <a href="#calculator-section" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition text-amber-100 font-medium">တွက်ချက်စက်</a>
+                <a href="#reference-section" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition text-amber-100 font-medium">၁ တန် အတိုင်းအတာ</a>
+                <a href="#guide-section" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition text-amber-100 font-medium">တွက်နည်းရှင်းလင်းချက်</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm">
+            <span id="toast-icon" class="text-amber-400">✓</span>
+            <span id="toast-message">လုပ်ဆောင်မှု အောင်မြင်ပါသည်</span>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- Key Constants Banner -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-lg number-font shrink-0">
+                    50 ft³
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 font-medium">သစ် ၁ တန် စံနှုန်း</div>
+                    <div class="text-base sm:text-lg font-bold text-slate-800">၅၀ ကုဗပေ (Cubic Feet)</div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-800 flex items-center justify-center font-bold text-base number-font shrink-0">
+                    7200′
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 font-medium">၁ လက်မ ပတ်လည် (1″ × 1″)</div>
+                    <div class="text-base sm:text-lg font-bold text-slate-800">၁ တန်လျှင် ၇၂၀၀ ပေ</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm number-font shrink-0">
+                    ÷ 7200
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500 font-medium">အလွယ်ကူဆုံး တွက်နည်းပုံသေနည်း</div>
+                    <div class="text-sm sm:text-base font-bold text-slate-800">(ပေ × လက်မ × လက်မ) ÷ 7200</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: Interactive Calculator & Multi-Item List -->
+        <section id="calculator-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Calculator Card (7 cols on lg) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-amber-200/70 overflow-hidden">
+                <div class="bg-amber-50/90 border-b border-amber-200/70 px-5 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-6 bg-amber-600 rounded-full"></span>
+                        <h2 class="text-lg sm:text-xl font-bold text-amber-950">သစ်တန် တွက်ချက်စက် (Calculator)</h2>
+                    </div>
+                    <button id="btn-reset-calc" type="button" class="text-xs sm:text-sm text-amber-800 hover:text-amber-950 bg-amber-200/60 hover:bg-amber-200 px-3 py-1.5 rounded-lg font-medium transition">
+                        ပြန်စမည် (Reset)
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-6">
+                    
+                    <!-- Quick Preset Sizes -->
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-600 mb-2">
+                            အသုံးများသော သစ်ဆိုဒ်များ အမြန်ရွေးရန် (လက်မ × လက်မ):
+                        </label>
+                        <div class="flex flex-wrap gap-2" id="preset-buttons">
+                            <button type="button" data-w="3" data-h="2" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">3″ × 2″</button>
+                            <button type="button" data-w="4" data-h="2" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">4″ × 2″</button>
+                            <button type="button" data-w="6" data-h="1" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">6″ × 1″</button>
+                            <button type="button" data-w="12" data-h="1" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">12″ × 1″</button>
+                            <button type="button" data-w="2" data-h="1" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">2″ × 1″</button>
+                            <button type="button" data-w="3" data-h="1" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">3″ × 1″</button>
+                            <button type="button" data-w="3" data-h="1.5" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">3″ × 1½″</button>
+                            <button type="button" data-w="4" data-h="4" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">4″ × 4″</button>
+                            <button type="button" data-w="6" data-h="6" class="preset-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-600 hover:text-white transition number-font">6″ × 6″</button>
+                        </div>
+                    </div>
+
+                    <!-- Input Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Width in Inches -->
+                        <div>
+                            <label for="input-width" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                အနံ (လက်မ / inch)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="input-width" step="any" min="0" value="3" placeholder="ဥပမာ - 3"
+                                    class="w-full pl-4 pr-14 py-3 rounded-xl border border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 outline-none text-lg font-bold number-font text-slate-900 transition">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">လက်မ (″)</span>
+                            </div>
+                        </div>
+
+                        <!-- Height/Thickness in Inches -->
+                        <div>
+                            <label for="input-height" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                အထူ / အမြင့် (လက်မ / inch)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="input-height" step="any" min="0" value="2" placeholder="ဥပမာ - 2 (သို့) 1.5"
+                                    class="w-full pl-4 pr-14 py-3 rounded-xl border border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 outline-none text-lg font-bold number-font text-slate-900 transition">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">လက်မ (″)</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">* ၁ လက်မခွဲ (1-1/2″) အတွက် <span class="font-bold number-font text-amber-800">1.5</span> ဟုရိုက်ထည့်ပါ</p>
+                        </div>
+
+                        <!-- Length in Feet -->
+                        <div>
+                            <label for="input-length" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                အလျား / ပေရှည် (ပေ / ft)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="input-length" step="any" min="0" value="1500" placeholder="ဥပမာ - 1500 (သို့) 18"
+                                    class="w-full pl-4 pr-14 py-3 rounded-xl border border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 outline-none text-lg font-bold number-font text-slate-900 transition">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">ပေ (′)</span>
+                            </div>
+                        </div>
+
+                        <!-- Quantity (Pieces) -->
+                        <div>
+                            <label for="input-qty" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                အရေအတွက် (ချောင်းရေ)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="input-qty" step="1" min="1" value="1" placeholder="1"
+                                    class="w-full pl-4 pr-14 py-3 rounded-xl border border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 outline-none text-lg font-bold number-font text-slate-900 transition">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">ချောင်း</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">* စုစုပေါင်းပေရှည်သိပြီးပါက အရေအတွက်ကို <span class="font-bold number-font">1</span> ထားပါ</p>
+                        </div>
+                    </div>
+
+                    <!-- Live Result Display Box -->
+                    <div class="bg-gradient-to-br from-amber-900 to-wood-900 rounded-2xl p-5 text-white shadow-inner">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-4 border-b border-amber-700/60">
+                            <!-- Main Result: Tonnage -->
+                            <div class="sm:col-span-1 bg-white/10 rounded-xl p-3.5 border border-amber-400/30">
+                                <div class="text-xs text-amber-200 mb-1">စုစုပေါင်း သစ်တန်</div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="res-ton" class="text-3xl font-extrabold text-amber-300 number-font">1.25</span>
+                                    <span class="text-sm font-bold text-amber-100">တန်</span>
+                                </div>
+                            </div>
+
+                            <!-- Cubic Feet -->
+                            <div class="bg-white/5 rounded-xl p-3.5">
+                                <div class="text-xs text-amber-200/80 mb-1">ကုဗပေ (Cubic Feet)</div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="res-cuft" class="text-2xl font-bold text-white number-font">62.50</span>
+                                    <span class="text-xs text-amber-200">ကုဗပေ</span>
+                                </div>
+                            </div>
+
+                            <!-- Total Running Feet -->
+                            <div class="bg-white/5 rounded-xl p-3.5">
+                                <div class="text-xs text-amber-200/80 mb-1">စုစုပေါင်း ပေရှည်</div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="res-total-ft" class="text-2xl font-bold text-white number-font">1,500</span>
+                                    <span class="text-xs text-amber-200">ပေ</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step-by-Step Dynamic Formula Breakdown -->
+                        <div class="pt-3.5 space-y-1.5 text-xs sm:text-sm text-amber-100/95">
+                            <div class="font-semibold text-amber-300 flex items-center gap-1.5">
+                                <span>တွက်ချက်မှု အဆင့်ဆင့်:</span>
+                            </div>
+                            <div id="step-formula-1" class="number-font bg-black/20 px-3 py-2 rounded-lg font-mono text-xs sm:text-sm overflow-x-auto">
+                                1500 ပေ × 3″ × 2″ = 9,000
+                            </div>
+                            <div id="step-formula-2" class="number-font bg-black/20 px-3 py-2 rounded-lg font-mono text-xs sm:text-sm overflow-x-auto">
+                                9,000 ÷ 50 = 180 ÷ 144 = 1.25 တန် (သို့မဟုတ် 9,000 ÷ 7200 = 1.25 တန်)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button id="btn-add-to-list" type="button" class="flex-1 bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl shadow-md shadow-amber-600/20 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span>စာရင်းထဲသို့ ပေါင်းထည့်မည်</span>
+                        </button>
+                        <button id="btn-copy-result" type="button" class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3.5 px-5 rounded-xl border border-slate-300 transition flex items-center justify-center gap-2 text-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>အဖြေကူးယူမည်</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Multi-Item Tally List (5 cols on lg) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-md border border-amber-200/70 overflow-hidden flex flex-col">
+                <div class="bg-amber-50/90 border-b border-amber-200/70 px-5 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-6 bg-emerald-600 rounded-full"></span>
+                        <h2 class="text-lg font-bold text-amber-950">သစ်စာရင်း စုစုပေါင်း (Tally List)</h2>
+                    </div>
+                    <button id="btn-clear-list" type="button" class="text-xs text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg font-medium transition hidden">
+                        အားလုံးဖျက်မည်
+                    </button>
+                    <button id="btn-copy-list" type="button" class="text-xs text-slate-700 hover:text-slate-900 bg-slate-200/70 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg font-medium transition hidden">
+                        စာရင်းကူးယူရန်
+                    </button>
+                </div>
+
+                <!-- List Body -->
+                <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                    <div id="tally-empty-state" class="text-center py-10 px-4 border-2 border-dashed border-slate-200 rounded-xl">
+                        <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-600 mx-auto flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">စာရင်းထဲတွင် သစ်အမျိုးအစား မရှိသေးပါ</p>
+                        <p class="text-xs text-slate-500 mt-1">သစ်ဆိုဒ်အမျိုးမျိုးကို စုပေါင်းတွက်ချက်လိုပါက ဘယ်ဘက်ရှိ <span class="font-bold text-amber-800">"စာရင်းထဲသို့ ပေါင်းထည့်မည်"</span> ခလုတ်ကို နှိပ်ပါ။</p>
+                    </div>
+
+                    <div id="tally-table-wrapper" class="hidden overflow-x-auto max-h-[340px] overflow-y-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                                <tr>
+                                    <th class="py-2.5 px-3 font-bold">အရွယ်အစား</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">ပေရှည်</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">တန်</th>
+                                    <th class="py-2.5 px-2 text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tally-tbody" class="divide-y divide-slate-100">
+                                <!-- Dynamic rows injected via jQuery -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Grand Total Summary Footer -->
+                    <div class="bg-slate-900 text-white rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between text-xs text-slate-400">
+                            <span>စုစုပေါင်း အမျိုးအစား: <strong id="list-count" class="text-white number-font">0</strong> မျိုး</span>
+                            <span>စုစုပေါင်း ပေရှည်: <strong id="list-total-ft" class="text-white number-font">0</strong> ပေ</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-700/80 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs text-amber-300 font-medium">စုစုပေါင်း ကျသင့်သစ်တန်</div>
+                                <div class="text-[11px] text-slate-400">ကုဗပေ: <span id="list-total-cuft" class="number-font text-slate-200">0.00</span> ft³</div>
+                            </div>
+                            <div class="text-right">
+                                <span id="list-grand-ton" class="text-2xl sm:text-3xl font-extrabold text-amber-400 number-font">0.000</span>
+                                <span class="text-sm font-bold text-amber-200 ml-1">တန်</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Standard 1-Ton Wood Dimensions Reference Table -->
+        <section id="reference-section" class="bg-white rounded-2xl shadow-md border border-amber-200/70 overflow-hidden">
+            <div class="bg-amber-50/90 border-b border-amber-200/70 px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-6 bg-amber-600 rounded-full"></span>
+                        <h2 class="text-lg sm:text-xl font-bold text-amber-950">သစ်တစ်တန်တွင် ရှိရမည့် အတိုင်းအတာများ</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        အသုံးများသော သစ်ဆိုဒ်များအတွက် ၁ တန် (၅၀ ကုဗပေ) ပြည့်မီရန် လိုအပ်သော ပေရှည်ဇယား (ဇယားကွက်ကို နှိပ်၍ တွက်ချက်စက်ထဲသို့ တိုက်ရိုက်ထည့်နိုင်ပါသည်)
+                    </p>
+                </div>
+
+                <!-- Search & Filter Controls -->
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative">
+                        <input type="text" id="ref-search" placeholder="ဆိုဒ်ရှာရန် (ဥပမာ 3x2, 6x1)..." 
+                            class="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl border border-amber-300 bg-white text-sm focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 outline-none">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <select id="ref-category" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm text-slate-700 font-medium focus:border-amber-600 outline-none">
+                        <option value="all">အားလုံးပြရန် (All)</option>
+                        <option value="1inch">၁ လက်မထု ပျဉ်ချပ်များ (×1″)</option>
+                        <option value="1.5inch">၁ လက်မခွဲထု သစ်များ (×1-1/2″)</option>
+                        <option value="2inch">၂ လက်မထု သစ်များ (×2″)</option>
+                        <option value="square">လေးထောင့်တိုင်များ (Square)</option>
+                        <option value="other">အခြားဆိုဒ်များ</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <!-- Grid of Standard 1-Ton Cards -->
+                <div id="reference-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    <!-- Populated via jQuery -->
+                </div>
+
+                <!-- Helpful Note on Fractional Inch Sizes -->
+                <div class="mt-5 bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-900 flex items-start gap-2.5">
+                    <span class="text-amber-600 font-bold text-base leading-none mt-0.5">ⓘ</span>
+                    <div>
+                        <span class="font-bold">မှတ်ချက်:</span> အထက်ပါ ဇယားပါ ပေရှည်များသည် သစ် <span class="font-bold">၁ တန် (7200 ÷ (အနံ × အထူ))</span> အတွက် စံသတ်မှတ်ချက်များ ဖြစ်ပါသည်။ 
+                        (ဥပမာ - <span class="number-font font-semibold">2″×1-1/2″</span> အတွက် <span class="number-font font-semibold">7200 ÷ 3 = 2400′</span> နှင့် <span class="number-font font-semibold">6″×1-1/2″</span> အတွက် <span class="number-font font-semibold">7200 ÷ 9 = 800′</span> ဖြစ်ပါသည်)။
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Calculation Explanation & Worked Example -->
+        <section id="guide-section" class="bg-white rounded-2xl shadow-md border border-amber-200/70 overflow-hidden">
+            <div class="bg-amber-50/90 border-b border-amber-200/70 px-5 py-4 flex items-center gap-2.5">
+                <span class="w-2.5 h-6 bg-amber-600 rounded-full"></span>
+                <h2 class="text-lg sm:text-xl font-bold text-amber-950">သစ်တန် တွက်နည်း အခြေခံသဘောတရား ရှင်းလင်းချက်</h2>
+            </div>
+
+            <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Left: Step by step rules -->
+                <div class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <h3 class="font-bold text-amber-950 text-base flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs flex items-center justify-center number-font">1</span>
+                            အခြေခံ သတ်မှတ်ချက်များ
+                        </h3>
+                        <ul class="list-disc list-inside space-y-1 text-slate-700 pl-1">
+                            <li>သစ် <strong class="text-amber-900">၁ တန်</strong> တွင် <strong class="text-amber-900">၅၀ ကုဗပေ (50 Cubic Feet)</strong> ရှိပါသည်။</li>
+                            <li><strong class="text-amber-900">၁ လက်မ ပတ်လည် (1″ × 1″)</strong> အတွက် တစ်တန်တွင် <strong class="text-amber-900 number-font">7,200 ပေ</strong> ရှိပါသည်။</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <h3 class="font-bold text-amber-950 text-base flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs flex items-center justify-center number-font">2</span>
+                            တွက်ချက်ပုံ အဆင့်ဆင့်
+                        </h3>
+                        <p>
+                            <strong>အလျား (ပေ) × အနံ (လက်မ) × အမြင့် (လက်မ)</strong> ကို မြှောက်ပါ။ ရရှိလာသော အဖြေကို <strong>50 ကုဗပေ</strong> နှင့်စားပါ၊ ပြီးလျှင် <strong>144</strong> နှင့် ထပ်စားလိုက်ပါက သစ်တန် ထွက်ပါသည်။
+                        </p>
+                        <div class="bg-amber-100/70 border border-amber-300/70 rounded-lg p-3 text-xs sm:text-sm text-amber-950">
+                            <strong>အတိုကောက်နည်း:</strong> <span class="number-font">50 × 144 = 7200</span> ဖြစ်သောကြောင့် <strong>(အလျား × အနံ × အမြင့်)</strong> မြှောက်လဒ်ကို <strong>7200</strong> နှင့် တစ်ခါတည်း တန်းစားလိုက်ရုံဖြင့် တန်ထွက်ပါသည်။
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500">
+                            * <strong>144</strong> နှင့် စားရခြင်းမှာ လက်မကို ပေဖွဲ့ခြင်း ဖြစ်ပါသည် (အနံလက်မကို ပေဖွဲ့ရန် 12 နှင့်စား၊ အမြင့်လက်မကို ပေဖွဲ့ရန် 12 နှင့်စားရသဖြင့် <span class="number-font">12 × 12 = 144</span> ဖြစ်ပါသည်)။
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right: Worked Example Box -->
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50/70 rounded-2xl p-5 sm:p-6 border border-amber-200 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <span class="inline-block px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold">
+                            တွက်ချက်မှု ဥပမာ (Example)
+                        </span>
+                        <h3 class="text-lg font-bold text-amber-950">
+                            ဥပမာ - <span class="number-font">3″ × 2″</span> သစ် ပေရှည် <span class="number-font">1500′</span> ဆိုပါစို့
+                        </h3>
+                        
+                        <div class="space-y-2.5 bg-white/90 p-4 rounded-xl border border-amber-200/80 text-sm sm:text-base">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-slate-600">အဆင့် (၁) မြှောက်လဒ်ရှာခြင်း:</span>
+                                <span class="font-bold number-font text-slate-900">1500 ပေ × 3″ × 2″ = 9,000</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-slate-600">အဆင့် (၂) ၅၀ ဖြင့်စားခြင်း:</span>
+                                <span class="font-bold number-font text-slate-900">9,000 ÷ 50 = 180</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-slate-600">အဆင့် (၃) ၁၄၄ ဖြင့်ထပ်စားခြင်း:</span>
+                                <span class="font-bold number-font text-emerald-700 text-lg">180 ÷ 144 = 1.25 တန်</span>
+                            </div>
+                            <div class="pt-1 text-xs text-slate-500 text-right number-font">
+                                (သို့မဟုတ်) 9,000 ÷ 7200 = <strong>1.25 တန်</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <p class="text-xs text-slate-600">အခြား 3″×1″, 4″×3″ စသည်တို့ကိုလည်း အထက်ပါ တွက်ချက်စက်ဖြင့် စိတ်ကြိုက်တွက်နိုင်ပါသည်။</p>
+                        <button type="button" id="btn-load-example" class="shrink-0 ml-3 px-3.5 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-bold transition shadow-sm">
+                            ဥပမာအတိုင်း စမ်းတွက်မည်
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer with Credits -->
+    <footer class="bg-wood-900 text-amber-100/80 border-t border-amber-800/50 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="text-center sm:text-left">
+                <p class="font-semibold text-amber-200">
+                    Credit to Myittar Yeik - မေတ္တာရိပ် Design & Construction
+                </p>
+                <p class="text-amber-200/60 text-xs mt-0.5">
+                    သစ်လုပ်ငန်းရှင်များ၊ လက်သမားဆရာများနှင့် ဆောက်လုပ်ရေးလုပ်ငန်းခွင်သုံး အမြန်တွက်ချက်စက်
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="#calculator-section" class="px-3 py-1.5 rounded-lg bg-amber-800/60 hover:bg-amber-700 text-amber-100 transition text-xs">
+                    အပေါ်သို့ ပြန်တက်ရန် ↑
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic (jQuery) -->
+    <script>
+        $(document).ready(function () {
+            // Standard 1-Ton Reference Dataset (50 Cu.Ft = 7200 sq-inch-feet)
+            const standardSizes = [
+                { label: '12″ × 1″', w: 12, h: 1, feet: 600, exact: '600′', cat: '1inch' },
+                { label: '11″ × 1″', w: 11, h: 1, feet: 655, exact: '655′ (654.55′)', cat: '1inch' },
+                { label: '10″ × 1″', w: 10, h: 1, feet: 720, exact: '720′', cat: '1inch' },
+                { label: '9″ × 1″', w: 9, h: 1, feet: 800, exact: '800′', cat: '1inch' },
+                { label: '8″ × 1″', w: 8, h: 1, feet: 900, exact: '900′', cat: '1inch' },
+                { label: '7″ × 1″', w: 7, h: 1, feet: 1029, exact: '1029′ (1028.57′)', cat: '1inch' },
+                { label: '6″ × 1″', w: 6, h: 1, feet: 1200, exact: '1200′', cat: '1inch' },
+                { label: '5″ × 1″', w: 5, h: 1, feet: 1440, exact: '1440′', cat: '1inch' },
+                { label: '4″ × 1″', w: 4, h: 1, feet: 1800, exact: '1800′', cat: '1inch' },
+                { label: '3″ × 1″', w: 3, h: 1, feet: 2400, exact: '2400′', cat: '1inch' },
+                { label: '2″ × 1″', w: 2, h: 1, feet: 3600, exact: '3600′', cat: '1inch' },
+                { label: '1″ × 1″', w: 1, h: 1, feet: 7200, exact: '7200′', cat: 'square' },
+
+                { label: '2″ × 1-1/2″', w: 2, h: 1.5, feet: 2400, exact: '2400′', cat: '1.5inch' },
+                { label: '3″ × 1-1/2″', w: 3, h: 1.5, feet: 1600, exact: '1600′', cat: '1.5inch' },
+                { label: '4″ × 1-1/2″', w: 4, h: 1.5, feet: 1200, exact: '1200′', cat: '1.5inch' },
+                { label: '6″ × 1-1/2″', w: 6, h: 1.5, feet: 800, exact: '800′', cat: '1.5inch' },
+
+                { label: '6″ × 2″', w: 6, h: 2, feet: 600, exact: '600′', cat: '2inch' },
+                { label: '5″ × 2″', w: 5, h: 2, feet: 720, exact: '720′', cat: '2inch' },
+                { label: '4″ × 2″', w: 4, h: 2, feet: 900, exact: '900′', cat: '2inch' },
+                { label: '3″ × 2″', w: 3, h: 2, feet: 1200, exact: '1200′', cat: '2inch' },
+
+                { label: '6″ × 6″', w: 6, h: 6, feet: 200, exact: '200′', cat: 'square' },
+                { label: '5″ × 5″', w: 5, h: 5, feet: 288, exact: '288′', cat: 'square' },
+                { label: '4″ × 4″', w: 4, h: 4, feet: 450, exact: '450′', cat: 'square' },
+                { label: '3″ × 3″', w: 3, h: 3, feet: 800, exact: '800′', cat: 'square' },
+
+                { label: '5″ × 3″', w: 5, h: 3, feet: 480, exact: '480′', cat: 'other' }
+            ];
+
+            // State for Multi-item Tally List
+            let tallyItems = [];
+            let toastTimer = null;
+
+            // Helper: Show Toast Message
+            function showToast(msg) {
+                clearTimeout(toastTimer);
+                $('#toast-message').text(msg);
+                $('#toast-notification').removeClass('translate-y-20 opacity-0').addClass('translate-y-0 opacity-100');
+                toastTimer = setTimeout(function () {
+                    $('#toast-notification').removeClass('translate-y-0 opacity-100').addClass('translate-y-20 opacity-0');
+                }, 2600);
+            }
+
+            // Helper: Format Numbers cleanly
+            function formatNum(num, decimals = 2) {
+                if (isNaN(num) || !isFinite(num)) return '0';
+                return Number(num).toLocaleString('en-US', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                });
+            }
+
+            // Core Calculation Function
+            function calculateWoodTonnage() {
+                const w = parseFloat($('#input-width').val()) || 0;
+                const h = parseFloat($('#input-height').val()) || 0;
+                const len = parseFloat($('#input-length').val()) || 0;
+                const qty = parseFloat($('#input-qty').val()) || 0;
+
+                const totalFeet = len * qty;
+                const rawProduct = totalFeet * w * h;
+                const divideBy50 = rawProduct / 50;
+                const tons = rawProduct / 7200;
+                const cubicFeet = tons * 50; // Same as rawProduct / 144
+
+                // Update UI Results
+                $('#res-ton').text(tons > 0 ? formatNum(tons, tons < 0.01 ? 4 : 3).replace(/\.?0+$/, '') || '0' : '0');
+                $('#res-cuft').text(formatNum(cubicFeet, 2));
+                $('#res-total-ft').text(formatNum(totalFeet, totalFeet % 1 === 0 ? 0 : 2));
+
+                // Update Formula Breakdown
+                const qtyText = qty > 1 ? `(${len} ပေ × ${qty} ချောင်း = ${formatNum(totalFeet, 0)} ပေ)` : `${formatNum(totalFeet, totalFeet % 1 === 0 ? 0 : 2)} ပေ`;
+                $('#step-formula-1').text(`${qtyText} × ${w}″ × ${h}″ = ${formatNum(rawProduct, rawProduct % 1 === 0 ? 0 : 2)}`);
+                $('#step-formula-2').text(`${formatNum(rawProduct, rawProduct % 1 === 0 ? 0 : 2)} ÷ 50 = ${formatNum(divideBy50, 2)} ÷ 144 = ${formatNum(tons, 4)} တန် (သို့မဟုတ် ÷ 7200 = ${formatNum(tons, 4)} တန်)`);
+
+                return { w, h, len, qty, totalFeet, tons, cubicFeet };
+            }
+
+            // Render Reference Grid
+            function renderReferenceGrid() {
+                const searchTerm = $('#ref-search').val().toLowerCase().replace(/\s+/g, '');
+                const selectedCat = $('#ref-category').val();
+                const $grid = $('#reference-grid');
+                $grid.empty();
+
+                const filtered = standardSizes.filter(item => {
+                    const matchesCat = selectedCat === 'all' || item.cat === selectedCat;
+                    const normLabel = item.label.toLowerCase().replace(/\s+/g, '').replace(/″/g, '"');
+                    const normAlt = `${item.w}x${item.h}`;
+                    const matchesSearch = !searchTerm || normLabel.includes(searchTerm) || normAlt.includes(searchTerm) || String(item.feet).includes(searchTerm);
+                    return matchesCat && matchesSearch;
+                });
+
+                if (filtered.length === 0) {
+                    $grid.append(`
+                        <div class="col-span-full text-center py-8 text-slate-500 text-sm">
+                            ရှာဖွေထားသော သစ်အတိုင်းအတာ မတွေ့ရှိပါ။
+                        </div>
+                    `);
+                    return;
+                }
+
+                filtered.forEach(item => {
+                    const card = `
+                        <button type="button" 
+                            data-w="${item.w}" data-h="${item.h}" data-feet="${item.feet}"
+                            class="ref-card group text-left p-3.5 rounded-xl border border-amber-200/90 bg-amber-50/40 hover:bg-amber-600 hover:border-amber-600 transition-all duration-150 shadow-sm flex flex-col justify-between">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="text-sm sm:text-base font-bold text-amber-950 group-hover:text-white number-font">(${item.label})</span>
+                                <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-200/70 text-amber-900 group-hover:bg-amber-500 group-hover:text-white font-semibold">၁ တန်</span>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-amber-200/60 group-hover:border-amber-500 flex items-baseline justify-between w-full">
+                                <span class="text-xs text-slate-500 group-hover:text-amber-100">ပေရှည်:</span>
+                                <span class="text-base sm:text-lg font-extrabold text-emerald-800 group-hover:text-amber-200 number-font">${item.exact}</span>
+                            </div>
+                        </button>
+                    `;
+                    $grid.append(card);
+                });
+            }
+
+            // Render Tally List
+            function renderTallyList() {
+                const $tbody = $('#tally-tbody');
+                $tbody.empty();
+
+                if (tallyItems.length === 0) {
+                    $('#tally-empty-state').removeClass('hidden');
+                    $('#tally-table-wrapper').addClass('hidden');
+                    $('#btn-clear-list, #btn-copy-list').addClass('hidden');
+                    $('#list-count').text('0');
+                    $('#list-total-ft').text('0');
+                    $('#list-total-cuft').text('0.00');
+                    $('#list-grand-ton').text('0.000');
+                    return;
+                }
+
+                $('#tally-empty-state').addClass('hidden');
+                $('#tally-table-wrapper').removeClass('hidden');
+                $('#btn-clear-list, #btn-copy-list').removeClass('hidden');
+
+                let sumFeet = 0;
+                let sumTons = 0;
+                let sumCuft = 0;
+
+                tallyItems.forEach((item, idx) => {
+                    sumFeet += item.totalFeet;
+                    sumTons += item.tons;
+                    sumCuft += item.cubicFeet;
+
+                    const qtyBadge = item.qty > 1 ? `<span class="text-[11px] text-slate-400 block number-font">${item.len}′ × ${item.qty} ချောင်း</span>` : '';
+                    const row = `
+                        <tr class="hover:bg-amber-50/50 transition">
+                            <td class="py-2.5 px-3 font-bold text-slate-800 number-font">
+                                ${item.w}″ × ${item.h}″
+                                ${qtyBadge}
+                            </td>
+                            <td class="py-2.5 px-3 text-right font-medium text-slate-700 number-font">
+                                ${formatNum(item.totalFeet, item.totalFeet % 1 === 0 ? 0 : 1)}′
+                            </td>
+                            <td class="py-2.5 px-3 text-right font-bold text-amber-800 number-font">
+                                ${formatNum(item.tons, 3)}
+                            </td>
+                            <td class="py-2.5 px-2 text-center">
+                                <button type="button" data-index="${idx}" class="btn-remove-item text-slate-400 hover:text-rose-600 p-1 rounded transition" title="ဖျက်မည်">
+                                    ✕
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    $tbody.append(row);
+                });
+
+                $('#list-count').text(tallyItems.length);
+                $('#list-total-ft').text(formatNum(sumFeet, sumFeet % 1 === 0 ? 0 : 1));
+                $('#list-total-cuft').text(formatNum(sumCuft, 2));
+                $('#list-grand-ton').text(formatNum(sumTons, 3));
+            }
+
+            // Event Listeners: Real-time calculation on input
+            $('#input-width, #input-height, #input-length, #input-qty').on('input change', function () {
+                calculateWoodTonnage();
+            });
+
+            // Event Listener: Preset Size Buttons
+            $('.preset-btn').on('click', function () {
+                const w = $(this).data('w');
+                const h = $(this).data('h');
+                $('#input-width').val(w);
+                $('#input-height').val(h);
+                
+                $('.preset-btn').removeClass('bg-amber-600 text-white').addClass('bg-amber-50 text-amber-900');
+                $(this).removeClass('bg-amber-50 text-amber-900').addClass('bg-amber-600 text-white');
+                
+                calculateWoodTonnage();
+                showToast(`${w}″ × ${h}″ ဆိုဒ်ကို ရွေးချယ်လိုက်ပါသည်`);
+            });
+
+            // Event Listener: Click Reference Card to load into calculator
+            $(document).on('click', '.ref-card', function () {
+                const w = $(this).data('w');
+                const h = $(this).data('h');
+                const feet = $(this).data('feet');
+
+                $('#input-width').val(w);
+                $('#input-height').val(h);
+                $('#input-length').val(feet);
+                $('#input-qty').val(1);
+
+                calculateWoodTonnage();
+                $('html, body').animate({
+                    scrollTop: $('#calculator-section').offset().top - 80
+                }, 350);
+                showToast(`(${w}″ × ${h}″) = ${feet}′ ကို တွက်ချက်စက်ထဲ ထည့်သွင်းပြီးပါပြီ`);
+            });
+
+            // Event Listener: Reference Search & Filter
+            $('#ref-search, #ref-category').on('input change', function () {
+                renderReferenceGrid();
+            });
+
+            // Event Listener: Add to Tally List
+            $('#btn-add-to-list').on('click', function () {
+                const res = calculateWoodTonnage();
+                if (res.w <= 0 || res.h <= 0 || res.totalFeet <= 0) {
+                    showToast('ကျေးဇူးပြု၍ အနံ၊ အထူနှင့် ပေရှည်တို့ကို မှန်ကန်စွာ ထည့်သွင်းပါ');
+                    return;
+                }
+                tallyItems.push(res);
+                renderTallyList();
+                showToast(`${res.w}″×${res.h}″ (${formatNum(res.tons, 3)} တန်) ကို စာရင်းထဲ ထည့်လိုက်ပါပြီ`);
+            });
+
+            // Event Listener: Remove single item from Tally List
+            $(document).on('click', '.btn-remove-item', function () {
+                const idx = $(this).data('index');
+                tallyItems.splice(idx, 1);
+                renderTallyList();
+                showToast('စာရင်းမှ ဖယ်ရှားလိုက်ပါပြီ');
+            });
+
+            // Event Listener: Clear all items from Tally List
+            $('#btn-clear-list').on('click', function () {
+                tallyItems = [];
+                renderTallyList();
+                showToast('စာရင်းအားလုံးကို ရှင်းလင်းလိုက်ပါပြီ');
+            });
+
+            // Helper: Clipboard Copy using execCommand
+            function copyTextToClipboard(text) {
+                const $temp = $('<textarea>');
+                $('body').append($temp);
+                $temp.val(text).select();
+                try {
+                    document.execCommand('copy');
+                    showToast('ကလစ်ဘုတ်သို့ ကူးယူပြီးပါပြီ');
+                } catch (err) {
+                    showToast('ကူးယူ၍ မရနိုင်ပါ');
+                }
+                $temp.remove();
+            }
+
+            // Copy Single Calculation Result
+            $('#btn-copy-result').on('click', function () {
+                const res = calculateWoodTonnage();
+                const text = `သစ်အရွယ်အစား: ${res.w}" x ${res.h}"\nပေရှည်: ${res.totalFeet} ပေ\nကုဗပေ: ${formatNum(res.cubicFeet, 2)} ft³\nစုစုပေါင်းတန်: ${formatNum(res.tons, 4)} တန်`;
+                copyTextToClipboard(text);
+            });
+
+            // Copy Full Tally List
+            $('#btn-copy-list').on('click', function () {
+                if (tallyItems.length === 0) return;
+                let lines = ['--- သစ်တန် စာရင်းချုပ် ---'];
+                let totalT = 0;
+                let totalF = 0;
+                tallyItems.forEach((item, i) => {
+                    totalT += item.tons;
+                    totalF += item.totalFeet;
+                    lines.push(`${i + 1}. ${item.w}"x${item.h}" - ${item.totalFeet} ပေ = ${formatNum(item.tons, 3)} တန်`);
+                });
+                lines.push('------------------------');
+                lines.push(`စုစုပေါင်း ပေရှည်: ${totalF} ပေ`);
+                lines.push(`စုစုပေါင်း သစ်တန်: ${formatNum(totalT, 3)} တန်`);
+                copyTextToClipboard(lines.join('\n'));
+            });
+
+            // Reset Calculator
+            $('#btn-reset-calc').on('click', function () {
+                $('#input-width').val('');
+                $('#input-height').val('');
+                $('#input-length').val('');
+                $('#input-qty').val(1);
+                $('.preset-btn').removeClass('bg-amber-600 text-white').addClass('bg-amber-50 text-amber-900');
+                calculateWoodTonnage();
+                showToast('တွက်ချက်စက်ကို ပြန်လည်ရှင်းလင်းပြီးပါပြီ');
+            });
+
+            // Load Example Button
+            $('#btn-load-example').on('click', function () {
+                $('#input-width').val(3);
+                $('#input-height').val(2);
+                $('#input-length').val(1500);
+                $('#input-qty').val(1);
+                calculateWoodTonnage();
+                $('html, body').animate({
+                    scrollTop: $('#calculator-section').offset().top - 80
+                }, 350);
+                showToast('ဥပမာ (3″ × 2″, 1500 ပေ = 1.25 တန်) ကို ထည့်သွင်းပြီးပါပြီ');
+            });
+
+            // Initialize Page
+            calculateWoodTonnage();
+            renderReferenceGrid();
+            renderTallyList();
+        });
+    </script>
+</body>
+</html>

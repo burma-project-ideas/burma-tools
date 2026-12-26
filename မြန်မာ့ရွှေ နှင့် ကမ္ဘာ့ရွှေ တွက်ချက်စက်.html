@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>မြန်မာ့ရွှေ နှင့် ကမ္ဘာ့ရွှေ တွက်ချက်စက်</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Google Fonts: Noto Sans Myanmar -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Apply Noto Sans Myanmar font globally */
+        body {
+            font-family: 'Noto Sans Myanmar', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Smooth custom scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200 selection:text-amber-900 min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-500 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 text-center md:text-left">
+                <!-- Inline SVG Icon -->
+                <div class="bg-white/20 p-3 rounded-2xl backdrop-blur-sm shrink-0">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">မြန်မာ့ရွှေ နှင့် ကမ္ဘာ့ရွှေ တွက်ချက်စက်</h1>
+                    <p class="text-amber-50 text-xs sm:text-sm mt-1">ကျပ်၊ ပဲ၊ ရွေး တန်ဖိုးတွက်ချက်ခြင်းနှင့် ကမ္ဘာ့ရွှေစျေး နှိုင်းယှဉ်ခြင်း</p>
+                </div>
+            </div>
+            <!-- Standard Conversion Badge -->
+            <div class="text-xs sm:text-sm font-medium bg-amber-900/30 px-4 py-2 rounded-full border border-amber-200/40 backdrop-blur-sm shrink-0">
+                ၁ ကျပ် = ၁၆ ပဲ = ၁၂၈ ရွေး (၁၆.၆၀၆ ဂရမ်)
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-8 flex-1 w-full">
+
+        <!-- Comparison Banner -->
+        <section id="comparisonBanner" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition-all">
+            <div class="flex items-center gap-2.5 text-slate-800 font-bold mb-4 border-b border-slate-100 pb-3">
+                <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                </svg>
+                <h2 class="text-base sm:text-lg">မြန်မာ့ရွှေ နှင့် ကမ္ဘာ့ရွှေ ၁ ကျပ်သား စျေးနှုန်းနှိုင်းယှဉ်ချက်</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+                <!-- Myanmar 1 Kyat Price Card -->
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 flex flex-col justify-center">
+                    <div class="text-xs text-amber-700 font-medium">မြန်မာ့ရွှေ ၁ ကျပ်သားစျေး</div>
+                    <div class="text-xl sm:text-2xl font-bold text-amber-900 mt-1">
+                        <span id="compMyanmarPrice">3,000,000</span>
+                        <span class="text-sm font-normal text-amber-800">ကျပ်</span>
+                    </div>
+                </div>
+
+                <!-- World Gold 1 Kyat Equivalent Price Card -->
+                <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-4 flex flex-col justify-center">
+                    <div class="text-xs text-blue-700 font-medium">ကမ္ဘာ့ရွှေ ၁ ကျပ်သားညီမျှစျေး</div>
+                    <div class="text-xl sm:text-2xl font-bold text-blue-900 mt-1">
+                        <span id="compWorldPrice">0</span>
+                        <span class="text-sm font-normal text-blue-800">ကျပ်</span>
+                    </div>
+                </div>
+
+                <!-- Dynamic Difference Box -->
+                <div id="diffBox" class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-center transition-colors duration-200">
+                    <div class="text-xs text-slate-500 font-medium">ကွာခြားချက် ရလဒ်</div>
+                    <div id="compResultText" class="text-sm sm:text-base font-bold text-slate-800 mt-1 leading-relaxed">
+                        တွက်ချက်နေပါသည်...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculators Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- Left Column: Myanmar Gold Calculator Card -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-amber-50 border-b border-amber-100 px-6 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h2 class="text-lg font-bold text-amber-950">မြန်မာ့ရွှေ တွက်ချက်ရန်</h2>
+                    </div>
+                    <span class="text-xs font-medium text-amber-800 bg-amber-200/70 px-2.5 py-1 rounded-lg shrink-0">၁၆ ပဲရည် စံနှုန်း</span>
+                </div>
+
+                <div class="p-6 space-y-6 flex-1 flex flex-col">
+                    <!-- Base 1 Kyat Price Input -->
+                    <div>
+                        <label for="mmBasePrice" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            လက်ရှိ ၁ ကျပ်သား ပေါက်စျေး (ကျပ်)
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="mmBasePrice" value="3000000" min="0" step="1000"
+                                class="w-full pl-4 pr-14 py-3 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">ကျပ်</span>
+                        </div>
+                    </div>
+
+                    <!-- Auto-calculated Unit Breakdown Cards -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">၁ ပဲ တန်ဖိုး (÷၁၆)</div>
+                            <div id="val1Pae" class="text-sm font-bold text-slate-800 mt-1">187,500</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">၁ ရွေး တန်ဖိုး (÷၁၂၈)</div>
+                            <div id="val1Yway" class="text-sm font-bold text-slate-800 mt-1">23,438</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">၁ မူး (၂ ပဲ)</div>
+                            <div id="val1Mu" class="text-sm font-bold text-slate-800 mt-1">375,000</div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-center">
+                            <div class="text-xs text-slate-500">၁ မတ် (၄ ပဲ)</div>
+                            <div id="val1Mat" class="text-sm font-bold text-slate-800 mt-1">750,000</div>
+                        </div>
+                    </div>
+
+                    <!-- Weight Inputs (Kyat, Pae, Yway) -->
+                    <div class="border-t border-slate-100 pt-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-semibold text-slate-700">ရွှေအလေးချိန် ထည့်သွင်းတွက်ချက်ရန်</span>
+                            <button type="button" id="resetMmBtn" class="inline-flex items-center gap-1.5 text-xs text-amber-700 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-lg font-medium transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                ပြန်လည်စတင်ရန်
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label for="inputKyat" class="block text-xs font-medium text-slate-500 mb-1">ကျပ်</label>
+                                <input type="number" id="inputKyat" value="1" min="0" step="1"
+                                    class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label for="inputPae" class="block text-xs font-medium text-slate-500 mb-1">ပဲ (0 - 15)</label>
+                                <input type="number" id="inputPae" value="0" min="0" max="15" step="1"
+                                    class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label for="inputYway" class="block text-xs font-medium text-slate-500 mb-1">ရွေး (0 - 7.9)</label>
+                                <input type="number" id="inputYway" value="0" min="0" max="7.9" step="0.1"
+                                    class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calculated Total Result -->
+                    <div class="bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl p-5 text-white shadow-sm mt-auto">
+                        <div class="flex justify-between items-center text-amber-100 text-xs mb-1">
+                            <span>စုစုပေါင်း ကျသင့်ငွေ</span>
+                            <span id="totalGramDisplay" class="bg-white/20 px-2.5 py-0.5 rounded-md font-medium">16.606 ဂရမ်</span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">
+                            <span id="mmTotalResult">3,000,000</span> <span class="text-base font-normal">ကျပ်</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: World Gold Calculator Card -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <div class="bg-blue-50 border-b border-blue-100 px-6 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h2 class="text-lg font-bold text-blue-950">ကမ္ဘာ့ရွှေ တွက်ချက်ရန်</h2>
+                    </div>
+                    <span class="text-xs font-medium text-blue-800 bg-blue-200/70 px-2.5 py-1 rounded-lg shrink-0">1 Oz = 1.875 ကျပ်သား</span>
+                </div>
+
+                <div class="p-6 space-y-6 flex-1 flex flex-col">
+                    <!-- World Gold Ounce Price in USD -->
+                    <div>
+                        <label for="worldOzPrice" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            ကမ္ဘာ့ရွှေ ၁ အောင်စ (1 Oz) စျေးနှုန်း (USD $)
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="worldOzPrice" value="1711" min="0" step="1"
+                                class="w-full pl-4 pr-14 py-3 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">USD</span>
+                        </div>
+                    </div>
+
+                    <!-- USD Exchange Rate -->
+                    <div>
+                        <label for="usdExchangeRate" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            လက်ရှိ ၁ ဒေါ်လာ (1 USD) မြန်မာငွေ လဲလှယ်နှုန်း
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="usdExchangeRate" value="3500" min="0" step="10"
+                                class="w-full pl-4 pr-14 py-3 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">ကျပ်</span>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-step Auto-calculated Breakdown -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-3 text-sm">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-slate-600">ကမ္ဘာ့ရွှေ ၁ ကျပ်သား (Oz ÷ 1.875):</span>
+                            <span class="font-bold text-slate-900 shrink-0">$ <span id="world1KyatUsd">912.53</span></span>
+                        </div>
+                        <div class="flex justify-between items-center gap-2 border-t border-slate-200/70 pt-3">
+                            <span class="text-slate-600">ကမ္ဘာ့ရွှေ ၁ ဂရမ် (0.06022 ကျပ်သား):</span>
+                            <span class="font-bold text-slate-900 shrink-0"><span id="world1GramMmk">192,337</span> ကျပ်</span>
+                        </div>
+                    </div>
+
+                    <!-- Calculated World Gold 1 Kyat Equivalent Result -->
+                    <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl p-5 text-white shadow-sm mt-auto">
+                        <div class="flex flex-wrap justify-between items-center gap-2 text-blue-100 text-xs mb-1">
+                            <span>ကမ္ဘာ့ရွှေ ၁ ကျပ်သား ကျသင့်ငွေ (မြန်မာငွေ)</span>
+                            <span class="bg-white/20 px-2.5 py-0.5 rounded-md font-medium">(Oz ÷ 1.875) × USD Rate</span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">
+                            <span id="worldTotalMmk">3,193,867</span> <span class="text-base font-normal">ကျပ်</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Reference Guide Section -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="flex items-center gap-2.5 text-slate-800 font-bold text-base mb-5 border-b border-slate-100 pb-3">
+                <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <h3>ရွှေအလေးချိန် ယူနစ်များနှင့် သိကောင်းစရာ အကျဉ်းချုပ်</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-600 leading-relaxed">
+                <!-- Myanmar Gold Rules -->
+                <div class="bg-amber-50/40 border border-amber-100 rounded-xl p-4 space-y-2.5">
+                    <h4 class="font-bold text-amber-950 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        မြန်မာ့ရွှေ အလေးချိန် တွက်ချက်ပုံ
+                    </h4>
+                    <ul class="space-y-2 ml-1">
+                        <li class="flex items-start gap-2">
+                            <svg class="w-4 h-4 text-amber-600 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong class="text-slate-800">၁ ကျပ်</strong> = ၁၆ ပဲ = ၁၂၈ ရွေး = ၁၆.၆၀၆ ဂရမ်</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="w-4 h-4 text-amber-600 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong class="text-slate-800">၁ ပဲ</strong> = ၈ ရွေး (၁ ကျပ်သားစျေး ÷ ၁၆)၊ <strong class="text-slate-800">၁ ရွေး</strong> = (၁ ကျပ်သားစျေး ÷ ၁၂၈)</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="w-4 h-4 text-amber-600 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong class="text-slate-800">အခေါ်အဝေါ် ချွင်းချက်:</strong> ၂ ပဲ = ၁ မူး၊ ၄ ပဲ = ၁ မတ် ဖြစ်သော်လည်း ၈ ပဲကို <span class="text-amber-800 font-semibold">၅ မူး</span> ဟု ခေါ်ဆိုပါသည်။</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- World Gold Rules -->
+                <div class="bg-blue-50/40 border border-blue-100 rounded-xl p-4 space-y-2.5">
+                    <h4 class="font-bold text-blue-950 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                        ကမ္ဘာ့ရွှေ အလေးချိန် ပြောင်းလဲပုံ
+                    </h4>
+                    <ul class="space-y-2 ml-1">
+                        <li class="flex items-start gap-2">
+                            <svg class="w-4 h-4 text-blue-600 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong class="text-slate-800">1 Troy Oz (၁ အောင်စ)</strong> = 1.875 ကျပ်သား</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="w-4 h-4 text-blue-600 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span><strong class="text-slate-800">1 Gram (၁ ဂရမ်)</strong> = 0.06022 ကျပ်သား</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <svg class="w-4 h-4 text-blue-600 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span>ကမ္ဘာ့ရွှေ ၁ ကျပ်သားစျေး (MMK) = (၁ အောင်စစျေး USD ÷ <span class="font-mono bg-white px-1.5 py-0.5 rounded border border-blue-200 text-xs">1.875</span>) × လက်ရှိ ဒေါ်လာလဲလှယ်နှုန်း</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-500 border-t border-slate-200/80 w-full mt-8">
+        <p>မူရင်းအကြောင်းအရာ ရေးသားသူ (Post တင်သူ) <span class="font-semibold text-slate-700">Jame Smith</span> အား Credit ပေးပါသည်။</p>
+    </footer>
+
+    <!-- Interactive Calculation Script using jQuery -->
+    <script>
+        $(document).ready(function () {
+            /**
+             * Formats a numeric value with thousand separators and fixed decimals.
+             * @param {number} num - The number to format.
+             * @param {number} decimals - Number of decimal places to display.
+             * @returns {string} Formatted string.
+             */
+            function formatNumber(num, decimals = 0) {
+                if (isNaN(num) || num === null || !isFinite(num)) return "0";
+                return Number(num).toLocaleString('en-US', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                });
+            }
+
+            /**
+             * Calculates Myanmar Gold unit prices and total price based on Kyat, Pae, and Yway.
+             * @returns {number} The base 1 Kyat price in MMK.
+             */
+            function calculateMyanmarGold() {
+                try {
+                    let basePrice = Math.max(0, parseFloat($('#mmBasePrice').val()) || 0);
+                    let kyat = Math.max(0, parseFloat($('#inputKyat').val()) || 0);
+                    let pae = Math.min(15, Math.max(0, parseFloat($('#inputPae').val()) || 0));
+                    let yway = Math.min(7.9, Math.max(0, parseFloat($('#inputYway').val()) || 0));
+
+                    // Unit breakdown calculations
+                    let onePaePrice = basePrice / 16;
+                    let oneYwayPrice = basePrice / 128;
+                    let oneMuPrice = onePaePrice * 2;
+                    let oneMatPrice = onePaePrice * 4;
+
+                    $('#val1Pae').text(formatNumber(onePaePrice));
+                    $('#val1Yway').text(formatNumber(oneYwayPrice));
+                    $('#val1Mu').text(formatNumber(oneMuPrice));
+                    $('#val1Mat').text(formatNumber(oneMatPrice));
+
+                    // Total weight in Kyat and Grams (1 Kyat = 16.606 Grams)
+                    let totalKyatWeight = kyat + (pae / 16) + (yway / 128);
+                    let totalPrice = totalKyatWeight * basePrice;
+                    let totalGrams = totalKyatWeight * 16.606;
+
+                    $('#mmTotalResult').text(formatNumber(totalPrice));
+                    $('#totalGramDisplay').text(formatNumber(totalGrams, 3) + " ဂရမ်");
+                    $('#compMyanmarPrice').text(formatNumber(basePrice));
+
+                    return basePrice;
+                } catch (err) {
+                    console.error("Error calculating Myanmar Gold:", err);
+                    return 0;
+                }
+            }
+
+            /**
+             * Calculates World Gold 1 Kyat price in USD/MMK and 1 Gram price in MMK.
+             * @returns {number} World Gold 1 Kyat equivalent price in MMK.
+             */
+            function calculateWorldGold() {
+                try {
+                    let ozPrice = Math.max(0, parseFloat($('#worldOzPrice').val()) || 0);
+                    let usdRate = Math.max(0, parseFloat($('#usdExchangeRate').val()) || 0);
+
+                    // 1 Troy Oz = 1.875 Kyat
+                    let oneKyatUsd = ozPrice / 1.875;
+                    let oneKyatMmk = oneKyatUsd * usdRate;
+
+                    // 1 Gram = 0.06022 Kyat
+                    let oneGramMmk = oneKyatMmk * 0.06022;
+
+                    $('#world1KyatUsd').text(formatNumber(oneKyatUsd, 2));
+                    $('#world1GramMmk').text(formatNumber(oneGramMmk));
+                    $('#worldTotalMmk').text(formatNumber(oneKyatMmk));
+                    $('#compWorldPrice').text(formatNumber(oneKyatMmk));
+
+                    return oneKyatMmk;
+                } catch (err) {
+                    console.error("Error calculating World Gold:", err);
+                    return 0;
+                }
+            }
+
+            /**
+             * Updates the comparison banner showing which gold price is higher and the difference.
+             */
+            function updateComparison() {
+                let mmPrice = calculateMyanmarGold();
+                let worldPrice = calculateWorldGold();
+                let diff = Math.abs(mmPrice - worldPrice);
+                let $resultText = $('#compResultText');
+                let $diffBox = $('#diffBox');
+
+                if (mmPrice === 0 && worldPrice === 0) {
+                    $diffBox.removeClass('bg-amber-50 border-amber-300 bg-blue-50 border-blue-300 bg-emerald-50 border-emerald-300')
+                            .addClass('bg-slate-50 border-slate-200');
+                    $resultText.text("စျေးနှုန်းများ ထည့်သွင်းတွက်ချက်ပါ");
+                    return;
+                }
+
+                if (mmPrice > worldPrice) {
+                    $diffBox.removeClass('bg-blue-50 border-blue-300 bg-slate-50 border-slate-200 bg-emerald-50 border-emerald-300')
+                            .addClass('bg-amber-50 border-amber-300');
+                    $resultText.html(`မြန်မာ့ရွှေစျေးက <span class="text-amber-700">${formatNumber(diff)} ကျပ်</span> ပိုမြင့်နေပါသည်`);
+                } else if (worldPrice > mmPrice) {
+                    $diffBox.removeClass('bg-amber-50 border-amber-300 bg-slate-50 border-slate-200 bg-emerald-50 border-emerald-300')
+                            .addClass('bg-blue-50 border-blue-300');
+                    $resultText.html(`ကမ္ဘာ့ရွှေစျေးက <span class="text-blue-700">${formatNumber(diff)} ကျပ်</span> ပိုမြင့်နေပါသည်`);
+                } else {
+                    $diffBox.removeClass('bg-amber-50 border-amber-300 bg-blue-50 border-blue-300 bg-slate-50 border-slate-200')
+                            .addClass('bg-emerald-50 border-emerald-300');
+                    $resultText.html(`<span class="text-emerald-700">မြန်မာ့ရွှေနှင့် ကမ္ဘာ့ရွှေစျေး တူညီနေပါသည်</span>`);
+                }
+            }
+
+            // Bind real-time input listeners to all numeric inputs
+            $('#mmBasePrice, #inputKyat, #inputPae, #inputYway, #worldOzPrice, #usdExchangeRate').on('input change', function () {
+                updateComparison();
+            });
+
+            // Reset button handler for Myanmar Gold weight inputs
+            $('#resetMmBtn').on('click', function () {
+                $('#inputKyat').val(1);
+                $('#inputPae').val(0);
+                $('#inputYway').val(0);
+                updateComparison();
+            });
+
+            // Run initial calculation on page load
+            updateComparison();
+        });
+    </script>
+</body>
+</html>

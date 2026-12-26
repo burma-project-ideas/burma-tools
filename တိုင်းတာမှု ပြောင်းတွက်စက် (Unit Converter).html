@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>တိုင်းတာမှု ပြောင်းတွက်စက် — Unit Converter</title>
+
+    <!-- Google Fonts: Inter (numbers/English) & Noto Sans Myanmar (Burmese) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans Myanmar"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        paper: '#FAF9F6',
+                        surface: '#FFFFFF',
+                        line: '#E5E5E0',
+                        ink: '#171717',
+                        muted: '#666660',
+                        accent: '#1F2937',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- jQuery via CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body {
+            background-color: #FAF9F6;
+            color: #171717;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            -webkit-font-smoothing: antialiased;
+        }
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Clean hairline scrollbar suppression for horizontal tabs on narrow phones */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Generous vertical space so Burmese stacked characters never clip */
+        .mm {
+            line-height: 1.75;
+        }
+        /* Remove number input spinners */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Centered Single-Column Container -->
+    <div class="max-w-2xl mx-auto px-5 py-8 sm:py-12">
+
+        <!-- 1. Simple Header -->
+        <header class="mb-7">
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-ink mm">
+                တိုင်းတာမှု ပြောင်းတွက်စက်
+            </h1>
+            <p class="text-sm text-muted mt-1 mm">
+                Unit Converter — ပိသာ၊ ကျပ်သား၊ ကီလို၊ ပေါင်၊ ဂါလန် နှင့် ခွက်/ဇွန်း အချိုးအစားများ
+            </p>
+        </header>
+
+        <!-- 2. Clean Underline Category Tabs -->
+        <nav aria-label="Unit categories" class="border-b border-line mb-6 overflow-x-auto no-scrollbar">
+            <div class="flex gap-6 min-w-max">
+                <button type="button" data-category="weight"
+                    class="cat-tab pb-3 text-sm font-medium border-b-2 border-accent text-ink whitespace-nowrap transition-colors cursor-pointer mm">
+                    Weight (အလေးချိန်)
+                </button>
+                <button type="button" data-category="volume"
+                    class="cat-tab pb-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap transition-colors cursor-pointer mm">
+                    Volume (ပမာဏ / ဇွန်းခွက်)
+                </button>
+                <button type="button" data-category="traditional"
+                    class="cat-tab pb-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap transition-colors cursor-pointer mm">
+                    Burmese Volume (တင်း / ပြည် / ဂါလန်)
+                </button>
+                <button type="button" data-category="special"
+                    class="cat-tab pb-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap transition-colors cursor-pointer mm">
+                    Special (ရေ / ဂျုံမှုန့်)
+                </button>
+            </div>
+        </nav>
+
+        <!-- 3. Flat White Converter Panel -->
+        <section aria-label="Converter" class="bg-surface border border-line rounded-md p-5 sm:p-6">
+
+            <!-- Minimal Market vs. Exact Viss Toggle (Weight Tab Only) -->
+            <div id="weight-std-row" class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-line text-xs">
+                <span class="text-muted mm">ပိသာ စံနှုန်း (Viss standard):</span>
+                <div class="flex items-center gap-4">
+                    <button type="button" data-std="market"
+                        class="std-btn font-medium text-ink underline underline-offset-4 decoration-1 cursor-pointer mm">
+                        Market (1 ပိသာ = 1.6 kg)
+                    </button>
+                    <button type="button" data-std="exact"
+                        class="std-btn text-muted hover:text-ink cursor-pointer mm">
+                        Exact (1.633 kg)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiet Note (Special Tab Only) -->
+            <div id="special-note-row" class="hidden pb-4 mb-5 border-b border-line text-xs text-muted mm">
+                Water density: 1 Imperial gallon water ≈ 10 lb (4.54 kg). Flour: 1 cup ≈ 150 g.
+            </div>
+
+            <!-- From / Swap / To Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-4 items-end">
+
+                <!-- FROM -->
+                <div class="space-y-2">
+                    <label for="input-val" class="block text-xs font-medium text-muted uppercase tracking-wider">
+                        From
+                    </label>
+                    <input type="number" id="input-val" value="1" min="0" step="any" inputmode="decimal"
+                        placeholder="0"
+                        class="w-full tabular text-2xl font-medium text-ink bg-paper border border-line focus:border-accent rounded px-3.5 py-2.5 outline-none transition-colors">
+                    <select id="from-unit"
+                        class="w-full text-sm text-ink bg-surface border border-line focus:border-accent rounded px-3 py-2 outline-none cursor-pointer mm">
+                    </select>
+                </div>
+
+                <!-- SWAP BUTTON -->
+                <div class="flex sm:flex-col items-center justify-center sm:pb-1.5">
+                    <button type="button" id="swap-btn" title="Swap units" aria-label="Swap units"
+                        class="w-9 h-9 rounded border border-line bg-surface hover:bg-paper text-ink text-base flex items-center justify-center transition-colors cursor-pointer">
+                        ⇄
+                    </button>
+                </div>
+
+                <!-- TO -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="to-unit" class="block text-xs font-medium text-muted uppercase tracking-wider">
+                            To
+                        </label>
+                        <button type="button" id="copy-main-btn"
+                            class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="w-full bg-paper border border-line rounded px-3.5 py-2.5 flex items-baseline justify-between overflow-x-auto">
+                        <span id="output-val" class="tabular text-2xl font-semibold text-ink">1.6</span>
+                        <span id="output-short" class="text-xs font-medium text-muted ml-2 shrink-0">kg</span>
+                    </div>
+                    <select id="to-unit"
+                        class="w-full text-sm text-ink bg-surface border border-line focus:border-accent rounded px-3 py-2 outline-none cursor-pointer mm">
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Quiet Formula Line + Presets -->
+            <div class="mt-5 pt-4 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+                <div id="formula-line" class="text-muted tabular mm">
+                    1 ပိသာ = 1.6 kg
+                </div>
+                <div id="preset-links" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+                    <!-- Populated via jQuery -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 4. Equivalent Values Table (All Units in Current Category) -->
+        <section aria-label="All equivalent values" class="mt-6">
+            <div class="flex items-baseline justify-between mb-2">
+                <h2 class="text-xs font-medium text-muted uppercase tracking-wider">
+                    Equivalent Values
+                </h2>
+                <span class="text-xs text-muted">Click a row to copy</span>
+            </div>
+            <div class="bg-surface border border-line rounded-md overflow-hidden">
+                <div id="all-units-list" class="divide-y divide-line">
+                    <!-- Dynamically populated rows -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Hairline Divider -->
+        <hr class="border-t border-line my-12">
+
+        <!-- 5. Quick Reference Guide (Cheat Sheet) -->
+        <section id="reference-guide" aria-label="Quick reference guide" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-3">
+                <h2 class="text-base font-semibold text-ink mm">
+                    Quick Reference Guide
+                </h2>
+                <!-- Minimal Filter Bar -->
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                    <button type="button" data-filter="all"
+                        class="ref-filter font-medium text-ink underline underline-offset-4 cursor-pointer">
+                        All
+                    </button>
+                    <button type="button" data-filter="part1"
+                        class="ref-filter text-muted hover:text-ink cursor-pointer">
+                        Weight
+                    </button>
+                    <button type="button" data-filter="part2"
+                        class="ref-filter text-muted hover:text-ink cursor-pointer">
+                        Burmese
+                    </button>
+                    <button type="button" data-filter="part3"
+                        class="ref-filter text-muted hover:text-ink cursor-pointer">
+                        Volume
+                    </button>
+                    <button type="button" data-filter="part4"
+                        class="ref-filter text-muted hover:text-ink cursor-pointer">
+                        Special
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-8">
+
+                <!-- Part 1: Basic Weights -->
+                <div data-part="part1" class="ref-section">
+                    <h3 class="text-xs font-medium text-muted uppercase tracking-wider pb-2 border-b border-line mm">
+                        Part 1 — Basic Weights (အခြေခံ အလေးချိန်)
+                    </h3>
+                    <dl class="divide-y divide-line text-sm">
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 kg (၁ ကီလိုဂရမ်)</dt>
+                            <dd class="tabular text-ink font-medium text-right">1000 g</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 kg (၁ ကီလိုဂရမ်)</dt>
+                            <dd class="tabular text-ink font-medium text-right">2.2 lb <span class="text-muted font-normal">(exact 2.205)</span></dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 lb (၁ ပေါင်)</dt>
+                            <dd class="tabular text-ink font-medium text-right">450 g <span class="text-muted font-normal">(exact 453.6 g)</span></dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Part 2: Burmese Weight Units -->
+                <div data-part="part2" class="ref-section">
+                    <h3 class="text-xs font-medium text-muted uppercase tracking-wider pb-2 border-b border-line mm">
+                        Part 2 — Burmese Weight Units (မြန်မာ အလေးချိန်ယူနစ်များ)
+                    </h3>
+                    <dl class="divide-y divide-line text-sm">
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 viss (၁ ပိသာ)</dt>
+                            <dd class="tabular text-ink font-medium text-right">1.6 kg / 1600 g <span class="text-muted font-normal">(57.6 oz · 3.5 lb)</span></dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 kyat-tha (၁ ကျပ်သား)</dt>
+                            <dd class="tabular text-ink font-medium text-right">16.3 g <span class="text-muted font-normal">(0.576 oz)</span></dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 kg (၁ ကီလိုဂရမ်)</dt>
+                            <dd class="tabular text-ink font-medium text-right">60–61.2 ကျပ်သား</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 oz (၁ အောင်စ)</dt>
+                            <dd class="tabular text-ink font-medium text-right">1.74 ကျပ်သား</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Part 3: Volume & Cup/Spoon -->
+                <div data-part="part3" class="ref-section">
+                    <h3 class="text-xs font-medium text-muted uppercase tracking-wider pb-2 border-b border-line mm">
+                        Part 3 — Volume & Cup / Spoon (ပမာဏ နှင့် ခွက်/ဇွန်း)
+                    </h3>
+                    <dl class="divide-y divide-line text-sm">
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 L (၁ လီတာ)</dt>
+                            <dd class="tabular text-ink font-medium text-right">1000 ml (cc)</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 cup (၁ ခွက်)</dt>
+                            <dd class="tabular text-ink font-medium text-right">250 ml <span class="text-muted font-normal">(8 oz)</span></dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 tbsp (စားပွဲတင်ဇွန်း)</dt>
+                            <dd class="tabular text-ink font-medium text-right">15 ml</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 tsp (လက်ဖက်ရည်ဇွန်း)</dt>
+                            <dd class="tabular text-ink font-medium text-right">5 ml</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">3 tsp</dt>
+                            <dd class="tabular text-ink font-medium text-right">1 tbsp</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">16 tbsp</dt>
+                            <dd class="tabular text-ink font-medium text-right">1 cup</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Part 4: Special & Quirky Measurements -->
+                <div data-part="part4" class="ref-section">
+                    <h3 class="text-xs font-medium text-muted uppercase tracking-wider pb-2 border-b border-line mm">
+                        Part 4 — Special & Quirky Measurements (သီးသန့် တိုင်းတာမှုများ)
+                    </h3>
+                    <dl class="divide-y divide-line text-sm">
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 gallon water (ရေ ၁ ဂါလန်)</dt>
+                            <dd class="tabular text-ink font-medium text-right">≈ 10 lb</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 တင်း</dt>
+                            <dd class="tabular text-ink font-medium text-right">9 ဂါလန်</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 ကပမေ</dt>
+                            <dd class="tabular text-ink font-medium text-right">6 ဂါလန် <span class="text-muted font-normal">(6.25 ဂါလန်)</span></dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 handful (လက်တစ်ဆုပ် / ဆွမ်း)</dt>
+                            <dd class="tabular text-ink font-medium text-right">50 ml</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">3 handfuls (လက်သုံးဆုပ်)</dt>
+                            <dd class="tabular text-ink font-medium text-right">150 ml</dd>
+                        </div>
+                        <div class="py-2.5 flex justify-between gap-4">
+                            <dt class="text-ink mm">1 cup flour (ဂျုံမှုန့် ၁ ခွက်)</dt>
+                            <dd class="tabular text-ink font-medium text-right">≈ 150 g</dd>
+                        </div>
+                    </dl>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Minimal Footer -->
+        <footer class="mt-14 pt-6 border-t border-line text-xs text-muted flex flex-col sm:flex-row sm:justify-between gap-2">
+            <span class="mm">မြန်မာနှင့် နိုင်ငံတကာ အတိုင်းအတာ ပြောင်းလဲတွက်ချက်စက်</span>
+            <span class="tabular">Values rounded for everyday clarity</span>
+        </footer>
+
+    </div>
+
+    <!-- jQuery Application Logic -->
+    <script>
+        $(function () {
+            let currentCategory = 'weight';
+            let weightStandard = 'market'; // 'market' (1600g) or 'exact' (1632.9325g)
+
+            // Build unit configuration per category
+            function getCategoryConfig(cat) {
+                const vissGrams = weightStandard === 'market' ? 1600 : 1632.9325;
+                const kyatthaGrams = vissGrams / 100;
+
+                const map = {
+                    weight: {
+                        units: [
+                            { id: 'viss', name: 'ပိသာ (Viss)', short: 'ပိသာ', factor: vissGrams },
+                            { id: 'kyattha', name: 'ကျပ်သား (Kyat-tha)', short: 'ကျပ်သား', factor: kyatthaGrams },
+                            { id: 'kg', name: 'ကီလိုဂရမ် (kg)', short: 'kg', factor: 1000 },
+                            { id: 'g', name: 'ဂရမ် (g)', short: 'g', factor: 1 },
+                            { id: 'lb', name: 'ပေါင် (lb)', short: 'lb', factor: 453.59237 },
+                            { id: 'oz', name: 'အောင်စ (oz)', short: 'oz', factor: 28.349523 }
+                        ],
+                        defaultFrom: 'viss',
+                        defaultTo: 'kg',
+                        presets: [
+                            { label: '1 ပိသာ', val: 1, from: 'viss', to: 'kg' },
+                            { label: '50 ကျပ်သား', val: 50, from: 'kyattha', to: 'g' },
+                            { label: '1 kg', val: 1, from: 'kg', to: 'lb' },
+                            { label: '1 lb', val: 1, from: 'lb', to: 'g' }
+                        ]
+                    },
+                    volume: {
+                        units: [
+                            { id: 'l', name: 'လီတာ (Litre)', short: 'L', factor: 1000 },
+                            { id: 'ml', name: 'မီလီလီတာ (ml / cc)', short: 'ml', factor: 1 },
+                            { id: 'gal_uk', name: 'ဂါလန် UK (Imperial Gal)', short: 'gal (UK)', factor: 4546.09 },
+                            { id: 'gal_us', name: 'ဂါလန် US (US Gal)', short: 'gal (US)', factor: 3785.41 },
+                            { id: 'cup', name: 'ခွက် (Cup - 250 ml)', short: 'cup', factor: 250 },
+                            { id: 'tbsp', name: 'စားပွဲတင်ဇွန်း (tbsp)', short: 'tbsp', factor: 15 },
+                            { id: 'tsp', name: 'လက်ဖက်ရည်ဇွန်း (tsp)', short: 'tsp', factor: 5 },
+                            { id: 'handful', name: 'လက်တစ်ဆုပ် (Handful)', short: 'ဆုပ်', factor: 50 }
+                        ],
+                        defaultFrom: 'cup',
+                        defaultTo: 'ml',
+                        presets: [
+                            { label: '1 L', val: 1, from: 'l', to: 'ml' },
+                            { label: '1 cup', val: 1, from: 'cup', to: 'ml' },
+                            { label: '1 tbsp', val: 1, from: 'tbsp', to: 'tsp' },
+                            { label: '3 ဆုပ်', val: 3, from: 'handful', to: 'ml' }
+                        ]
+                    },
+                    traditional: {
+                        units: [
+                            { id: 'tin', name: 'တင်း (Tin)', short: 'တင်း', factor: 128 },
+                            { id: 'pyi', name: 'ပြည် (Pyi)', short: 'ပြည်', factor: 8 },
+                            { id: 'can', name: 'နို့ဆီဘူး (Milk Can)', short: 'ဘူး', factor: 1 },
+                            { id: 'gal_trad', name: 'ဂါလန် (9 gal = 1 တင်း)', short: 'ဂါလန်', factor: 128 / 9 },
+                            { id: 'kapame', name: 'ကပမေ (6.25 gal)', short: 'ကပမေ', factor: (128 / 9) * 6.25 }
+                        ],
+                        defaultFrom: 'tin',
+                        defaultTo: 'gal_trad',
+                        presets: [
+                            { label: '1 တင်း', val: 1, from: 'tin', to: 'gal_trad' },
+                            { label: '1 ပြည်', val: 1, from: 'pyi', to: 'can' },
+                            { label: '1 ကပမေ', val: 1, from: 'kapame', to: 'gal_trad' }
+                        ]
+                    },
+                    special: {
+                        units: [
+                            { id: 'water_gal', name: 'ရေ ဂါလန် (Water Gal)', short: 'gal (ရေ)', factor: 4535.9237 },
+                            { id: 'water_l', name: 'ရေ လီတာ (Water L)', short: 'L (ရေ)', factor: 1000 },
+                            { id: 'flour_cup', name: 'ဂျုံမှုန့် ခွက် (Flour Cup)', short: 'cup (ဂျုံ)', factor: 150 },
+                            { id: 'lb', name: 'ပေါင် (lb)', short: 'lb', factor: 453.59237 },
+                            { id: 'kg', name: 'ကီလိုဂရမ် (kg)', short: 'kg', factor: 1000 },
+                            { id: 'g', name: 'ဂရမ် (g)', short: 'g', factor: 1 },
+                            { id: 'viss', name: 'ပိသာ (Viss)', short: 'ပိသာ', factor: 1600 }
+                        ],
+                        defaultFrom: 'water_gal',
+                        defaultTo: 'lb',
+                        presets: [
+                            { label: '1 gal water', val: 1, from: 'water_gal', to: 'lb' },
+                            { label: '1 cup flour', val: 1, from: 'flour_cup', to: 'g' },
+                            { label: '2 cups flour', val: 2, from: 'flour_cup', to: 'g' }
+                        ]
+                    }
+                };
+                return map[cat];
+            }
+
+            // Crisp number formatting
+            function formatNum(n) {
+                if (!isFinite(n) || isNaN(n) || n === 0) return '0';
+                if (Math.abs(n) >= 1000) {
+                    return Number(n.toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 });
+                }
+                if (Math.abs(n) >= 1) {
+                    return Number(n.toFixed(4)).toString();
+                }
+                return Number(n.toFixed(5)).toString();
+            }
+
+            // Safe clipboard copy (works in iFrames)
+            function copyText(text, onSuccess) {
+                const $tmp = $('<input>').val(text).appendTo('body').select();
+                try {
+                    document.execCommand('copy');
+                    if (onSuccess) onSuccess();
+                } catch (e) {
+                    // Silent fail
+                }
+                $tmp.remove();
+            }
+
+            // Populate selects and presets for active category
+            function loadCategory(cat, preserveUnits) {
+                currentCategory = cat;
+                const cfg = getCategoryConfig(cat);
+
+                // Toggle contextual top bars
+                $('#weight-std-row').toggleClass('hidden', cat !== 'weight');
+                $('#special-note-row').toggleClass('hidden', cat !== 'special');
+
+                const prevFrom = $('#from-unit').val();
+                const prevTo = $('#to-unit').val();
+
+                const $from = $('#from-unit').empty();
+                const $to = $('#to-unit').empty();
+
+                cfg.units.forEach(u => {
+                    $from.append(`<option value="${u.id}">${u.name}</option>`);
+                    $to.append(`<option value="${u.id}">${u.name}</option>`);
+                });
+
+                if (preserveUnits && prevFrom && prevTo) {
+                    $from.val(prevFrom);
+                    $to.val(prevTo);
+                } else {
+                    $from.val(cfg.defaultFrom);
+                    $to.val(cfg.defaultTo);
+                }
+
+                // Render quiet preset links
+                const $presets = $('#preset-links').empty();
+                $presets.append('<span class="text-muted/70">Presets:</span>');
+                cfg.presets.forEach(p => {
+                    const $link = $(`<button type="button" class="hover:text-ink underline underline-offset-2 decoration-line hover:decoration-ink cursor-pointer mm">${p.label}</button>`);
+                    $link.on('click', function () {
+                        $('#input-val').val(p.val);
+                        $('#from-unit').val(p.from);
+                        $('#to-unit').val(p.to);
+                        convert();
+                    });
+                    $presets.append($link);
+                });
+
+                convert();
+            }
+
+            // Perform conversion and update table
+            function convert() {
+                const cfg = getCategoryConfig(currentCategory);
+                const raw = parseFloat($('#input-val').val());
+                const amount = isNaN(raw) ? 0 : raw;
+
+                const fromId = $('#from-unit').val();
+                const toId = $('#to-unit').val();
+
+                const fromUnit = cfg.units.find(u => u.id === fromId) || cfg.units[0];
+                const toUnit = cfg.units.find(u => u.id === toId) || cfg.units[1];
+
+                const baseVal = amount * fromUnit.factor;
+                const result = baseVal / toUnit.factor;
+
+                $('#output-val').text(formatNum(result));
+                $('#output-short').text(toUnit.short);
+
+                const ratio = fromUnit.factor / toUnit.factor;
+                $('#formula-line').text(`1 ${fromUnit.short} = ${formatNum(ratio)} ${toUnit.short}`);
+
+                // Render equivalent values rows
+                const $list = $('#all-units-list').empty();
+                cfg.units.forEach(u => {
+                    const valStr = formatNum(baseVal / u.factor);
+                    const isActive = u.id === toId;
+
+                    const $row = $(`
+                        <button type="button" class="w-full px-4 py-2.5 flex items-center justify-between text-left transition-colors hover:bg-paper cursor-pointer ${isActive ? 'bg-paper' : 'bg-surface'}">
+                            <span class="text-sm ${isActive ? 'font-medium text-ink' : 'text-muted'} mm">${u.name}</span>
+                            <span class="flex items-center gap-3">
+                                <span class="copied-tag hidden text-xs text-muted">Copied</span>
+                                <span class="tabular text-sm ${isActive ? 'font-semibold text-ink' : 'font-medium text-ink'}">${valStr} <span class="text-xs font-normal text-muted">${u.short}</span></span>
+                            </span>
+                        </button>
+                    `);
+
+                    $row.on('click', function () {
+                        const $tag = $(this).find('.copied-tag');
+                        copyText(`${valStr} ${u.short}`, function () {
+                            $tag.removeClass('hidden');
+                            setTimeout(() => $tag.addClass('hidden'), 1200);
+                        });
+                    });
+
+                    $list.append($row);
+                });
+            }
+
+            // Events: Category Tabs
+            $('.cat-tab').on('click', function () {
+                $('.cat-tab')
+                    .removeClass('border-accent text-ink')
+                    .addClass('border-transparent text-muted');
+                $(this)
+                    .removeClass('border-transparent text-muted')
+                    .addClass('border-accent text-ink');
+
+                loadCategory($(this).data('category'), false);
+            });
+
+            // Events: Weight Standard Toggle
+            $('.std-btn').on('click', function () {
+                $('.std-btn')
+                    .removeClass('font-medium text-ink underline underline-offset-4 decoration-1')
+                    .addClass('text-muted');
+                $(this)
+                    .removeClass('text-muted')
+                    .addClass('font-medium text-ink underline underline-offset-4 decoration-1');
+
+                weightStandard = $(this).data('std');
+                loadCategory('weight', true);
+            });
+
+            // Events: Input & Unit Changes
+            $('#input-val').on('input keyup change', convert);
+            $('#from-unit, #to-unit').on('change', convert);
+
+            // Events: Swap Button
+            $('#swap-btn').on('click', function () {
+                const f = $('#from-unit').val();
+                const t = $('#to-unit').val();
+                $('#from-unit').val(t);
+                $('#to-unit').val(f);
+                convert();
+            });
+
+            // Events: Copy Main Output
+            $('#copy-main-btn').on('click', function () {
+                const $btn = $(this);
+                const val = $('#output-val').text();
+                const unit = $('#output-short').text();
+                copyText(`${val} ${unit}`, function () {
+                    $btn.text('Copied');
+                    setTimeout(() => $btn.text('Copy'), 1200);
+                });
+            });
+
+            // Events: Reference Guide Filter
+            $('.ref-filter').on('click', function () {
+                $('.ref-filter')
+                    .removeClass('font-medium text-ink underline underline-offset-4')
+                    .addClass('text-muted');
+                $(this)
+                    .removeClass('text-muted')
+                    .addClass('font-medium text-ink underline underline-offset-4');
+
+                const filter = $(this).data('filter');
+                if (filter === 'all') {
+                    $('.ref-section').show();
+                } else {
+                    $('.ref-section').hide();
+                    $(`.ref-section[data-part="${filter}"]`).show();
+                }
+            });
+
+            // Initial load
+            loadCategory('weight', false);
+        });
+    </script>
+</body>
+</html>
