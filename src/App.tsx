@@ -81,6 +81,16 @@ function getRouteFromPath(pathname: string): RouteKey {
   return VALID_ROUTES.includes(segment) ? segment : 'home';
 }
 
+const SITE_URL = 'https://burma-tools.vercel.app';
+const DEFAULT_TITLE = 'Burma Tools — မြန်မာ တွက်ချက်စက်နှင့် ယူနစ်ပြောင်းကိရိယာများ';
+const DEFAULT_DESCRIPTION =
+  'မြန်မာ့ရွှေတွက်ချက်စက်၊ သစ်တန်တွက်ချက်စက်နှင့် ယူနစ်ပြောင်းလဲစက်များ — Everyday Myanmar calculators, unit converters, and measurement charts.';
+
+function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
+  const el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (el) el.setAttribute('content', content);
+}
+
 function getPathForRoute(route: RouteKey): string {
   return route === 'home' ? '/' : `/${route}`;
 }
@@ -99,9 +109,26 @@ export default function App() {
 
   useEffect(() => {
     const activeTool = TOOLS.find((t) => t.id === route);
-    document.title = activeTool
-      ? `${activeTool.titleEn} — Burma Tools`
-      : 'Burma Tools — မြန်မာ တွက်ချက်စက်နှင့် ယူနစ်ပြောင်းကိရိယာများ';
+    const title = activeTool
+      ? `${activeTool.titleMm} (${activeTool.titleEn}) — Burma Tools`
+      : DEFAULT_TITLE;
+    const description = activeTool
+      ? `${activeTool.description} — ${activeTool.summary}`
+      : DEFAULT_DESCRIPTION;
+    const url = `${SITE_URL}${getPathForRoute(route)}`;
+
+    document.title = title;
+    setMetaTag('name', 'title', title);
+    setMetaTag('name', 'description', description);
+    setMetaTag('property', 'og:title', title);
+    setMetaTag('property', 'og:description', description);
+    setMetaTag('property', 'og:url', url);
+    setMetaTag('name', 'twitter:title', title);
+    setMetaTag('name', 'twitter:description', description);
+    setMetaTag('name', 'twitter:url', url);
+
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute('href', url);
   }, [route]);
 
   const handleLinkClick = (next: RouteKey) => (e: MouseEvent<HTMLAnchorElement>) => {
