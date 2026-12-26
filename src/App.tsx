@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
-import GoldCalculator from './tools/GoldCalculator';
-import UnitConverterMinimal from './tools/UnitConverterMinimal';
-import WoodTonnageCalculator from './tools/WoodTonnageCalculator';
-import WeightsMeasuresChart from './tools/WeightsMeasuresChart';
-import VisualScaleConverter from './tools/VisualScaleConverter';
+import { lazy, Suspense, useEffect, useState, type MouseEvent } from 'react';
+
+const GoldCalculator = lazy(() => import('./tools/GoldCalculator'));
+const UnitConverterMinimal = lazy(() => import('./tools/UnitConverterMinimal'));
+const WoodTonnageCalculator = lazy(() => import('./tools/WoodTonnageCalculator'));
+const WeightsMeasuresChart = lazy(() => import('./tools/WeightsMeasuresChart'));
+const VisualScaleConverter = lazy(() => import('./tools/VisualScaleConverter'));
 
 type RouteKey = 'home' | 'gold' | 'unit-converter' | 'wood-tonnage' | 'weights-chart' | 'visual-scale';
 
 interface ToolMeta {
   id: Exclude<RouteKey, 'home'>;
+  path: string;
   shortLabel: string;
   titleMm: string;
   titleEn: string;
@@ -19,6 +21,7 @@ interface ToolMeta {
 const TOOLS: ToolMeta[] = [
   {
     id: 'gold',
+    path: '/gold',
     shortLabel: 'ရွှေတွက်စက်',
     titleMm: 'မြန်မာ့ရွှေ နှင့် ကမ္ဘာ့ရွှေ တွက်ချက်စက်',
     titleEn: 'Gold Calculator',
@@ -27,6 +30,7 @@ const TOOLS: ToolMeta[] = [
   },
   {
     id: 'wood-tonnage',
+    path: '/wood-tonnage',
     shortLabel: 'သစ်တန်တွက်စက်',
     titleMm: 'သစ်တန် တွက်ချက်စက်နှင့် လမ်းညွှန်',
     titleEn: 'Wood Tonnage Calculator',
@@ -35,6 +39,7 @@ const TOOLS: ToolMeta[] = [
   },
   {
     id: 'visual-scale',
+    path: '/visual-scale',
     shortLabel: 'Visual Scale',
     titleMm: 'မြန်မာ ယူနစ်ပြောင်းလဲစက်',
     titleEn: 'Unit Converter & Visual Scale',
@@ -43,6 +48,7 @@ const TOOLS: ToolMeta[] = [
   },
   {
     id: 'weights-chart',
+    path: '/weights-chart',
     shortLabel: 'ယူနစ်ပြောင်းဇယား',
     titleMm: 'ယူနစ်ပြောင်းဇယား',
     titleEn: 'Weights & Measures Chart',
@@ -51,6 +57,7 @@ const TOOLS: ToolMeta[] = [
   },
   {
     id: 'unit-converter',
+    path: '/unit-converter',
     shortLabel: 'Unit Converter',
     titleMm: 'တိုင်းတာမှု ပြောင်းတွက်စက်',
     titleEn: 'Unit Converter',
@@ -59,33 +66,53 @@ const TOOLS: ToolMeta[] = [
   },
 ];
 
-function getRouteFromHash(): RouteKey {
-  const hash = window.location.hash.replace(/^#\/?/, '') as RouteKey;
-  const valid: RouteKey[] = [
-    'home',
-    'gold',
-    'unit-converter',
-    'wood-tonnage',
-    'weights-chart',
-    'visual-scale',
-  ];
-  return valid.includes(hash) ? hash : 'home';
+const VALID_ROUTES: RouteKey[] = [
+  'home',
+  'gold',
+  'unit-converter',
+  'wood-tonnage',
+  'weights-chart',
+  'visual-scale',
+];
+
+function getRouteFromPath(pathname: string): RouteKey {
+  const segment = pathname.replace(/^\/+|\/+$/g, '') as RouteKey;
+  if (!segment) return 'home';
+  return VALID_ROUTES.includes(segment) ? segment : 'home';
+}
+
+function getPathForRoute(route: RouteKey): string {
+  return route === 'home' ? '/' : `/${route}`;
 }
 
 export default function App() {
-  const [route, setRoute] = useState<RouteKey>(() => getRouteFromHash());
+  const [route, setRoute] = useState<RouteKey>(() => getRouteFromPath(window.location.pathname));
 
   useEffect(() => {
-    const onHashChange = () => {
-      setRoute(getRouteFromHash());
+    const onPopState = () => {
+      setRoute(getRouteFromPath(window.location.pathname));
       window.scrollTo({ top: 0 });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigate = (next: RouteKey) => {
-    window.location.hash = next === 'home' ? '#/' : `#/${next}`;
+  useEffect(() => {
+    const activeTool = TOOLS.find((t) => t.id === route);
+    document.title = activeTool
+      ? `${activeTool.titleEn} — Burma Tools`
+      : 'Burma Tools — မြန်မာ တွက်ချက်စက်နှင့် ယူနစ်ပြောင်းကိရိယာများ';
+  }, [route]);
+
+  const handleLinkClick = (next: RouteKey) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    const nextPath = getPathForRoute(next);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
     setRoute(next);
     window.scrollTo({ top: 0 });
   };
@@ -104,50 +131,50 @@ export default function App() {
         className="sticky top-0 z-40 h-12 bg-surface border-b border-line"
       >
         <div className="max-w-5xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => navigate('home')}
-            className="text-sm font-semibold tracking-tight text-ink hover:text-muted transition-colors shrink-0 cursor-pointer"
+          <a
+            href="/"
+            onClick={handleLinkClick('home')}
+            className="text-sm font-semibold tracking-tight text-ink hover:text-muted transition-colors shrink-0"
           >
             Burma Tools
-          </button>
+          </a>
 
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button
-              type="button"
-              onClick={() => navigate('home')}
-              className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors cursor-pointer mm ${
+            <a
+              href="/"
+              onClick={handleLinkClick('home')}
+              className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors mm ${
                 route === 'home'
                   ? 'bg-accent text-white'
                   : 'text-muted hover:text-ink hover:bg-paper'
               }`}
             >
               All
-            </button>
+            </a>
             {TOOLS.map((tool) => {
               const active = route === tool.id;
               return (
-                <button
+                <a
                   key={tool.id}
-                  type="button"
-                  onClick={() => navigate(tool.id)}
-                  className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors cursor-pointer mm ${
+                  href={tool.path}
+                  onClick={handleLinkClick(tool.id)}
+                  className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors mm ${
                     active
                       ? 'bg-accent text-white'
                       : 'text-muted hover:text-ink hover:bg-paper'
                   }`}
                 >
                   {tool.shortLabel}
-                </button>
+                </a>
               );
             })}
           </div>
         </div>
       </nav>
 
-      {/* Active View */}
+      {/* Active Page */}
       <div className="flex-1">
-        {route === 'home' && (
+        {route === 'home' ? (
           <main className="max-w-3xl mx-auto px-5 py-10 sm:py-14">
             <header className="mb-8 pb-6 border-b border-line">
               <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
@@ -160,11 +187,11 @@ export default function App() {
 
             <div className="bg-surface border border-line rounded-md divide-y divide-line">
               {TOOLS.map((tool) => (
-                <button
+                <a
                   key={tool.id}
-                  type="button"
-                  onClick={() => navigate(tool.id)}
-                  className="group w-full text-left px-5 py-4 hover:bg-paper transition-colors flex items-start justify-between gap-4 cursor-pointer"
+                  href={tool.path}
+                  onClick={handleLinkClick(tool.id)}
+                  className="group block w-full text-left px-5 py-4 hover:bg-paper transition-colors flex items-start justify-between gap-4"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -182,7 +209,7 @@ export default function App() {
                   >
                     →
                   </span>
-                </button>
+                </a>
               ))}
             </div>
 
@@ -198,13 +225,21 @@ export default function App() {
               </a>
             </footer>
           </main>
+        ) : (
+          <Suspense
+            fallback={
+              <div className="max-w-3xl mx-auto px-5 py-12 text-sm text-muted">
+                Loading...
+              </div>
+            }
+          >
+            {route === 'gold' && <GoldCalculator />}
+            {route === 'unit-converter' && <UnitConverterMinimal />}
+            {route === 'wood-tonnage' && <WoodTonnageCalculator />}
+            {route === 'weights-chart' && <WeightsMeasuresChart />}
+            {route === 'visual-scale' && <VisualScaleConverter />}
+          </Suspense>
         )}
-
-        {route === 'gold' && <GoldCalculator />}
-        {route === 'unit-converter' && <UnitConverterMinimal />}
-        {route === 'wood-tonnage' && <WoodTonnageCalculator />}
-        {route === 'weights-chart' && <WeightsMeasuresChart />}
-        {route === 'visual-scale' && <VisualScaleConverter />}
       </div>
     </div>
   );
